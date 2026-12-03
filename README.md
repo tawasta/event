@@ -13,7 +13,7 @@ addon | version | maintainers | summary
 --- | --- | --- | ---
 [event_access_mail_template_preview_from_event_form](event_access_mail_template_preview_from_event_form/) | 17.0.1.0.0 |  | Allow regular users to see mail template preview
 [event_analytic_distribution](event_analytic_distribution/) | 17.0.1.0.0 |  | Add analytic distribution support for events
-[event_analytic_distribution_mass_creation](event_analytic_distribution_mass_creation/) | 17.0.1.0.0 |  | Batch generate event ticket analytic distributions from product rules
+[event_analytic_distribution_mass_creation](event_analytic_distribution_mass_creation/) | 17.0.1.1.1 |  | Batch generate event ticket analytic distributions from product rules
 [event_attachment_field_base](event_attachment_field_base/) | 17.0.1.1.0 |  | Adds a separate notebook tab for attachment modules' fields
 [event_attachment_field_other_generic](event_attachment_field_other_generic/) | 17.0.1.0.1 |  | Attachment with public URL, to be embedded into event e-mails
 [event_attachment_field_program](event_attachment_field_program/) | 17.0.1.0.1 |  | Attachment with public URL, to be embedded into event e-mails
@@ -48,10 +48,12 @@ addon | version | maintainers | summary
 [event_single_ticket_purchase](event_single_ticket_purchase/) | 17.0.1.0.0 |  | Event Single Ticket Purchase
 [event_survey_results_to_excel](event_survey_results_to_excel/) | 17.0.1.0.0 |  | Create a xlsx report from event's questions
 [event_template_disable_after_create](event_template_disable_after_create/) | 17.0.1.0.0 |  | Disable changing template after creation
+[event_ticket_default_account_rules](event_ticket_default_account_rules/) | 17.0.1.0.0 |  | Suggest the income account of ticket invoice lines from product rules
 [event_ticket_domain_filter](event_ticket_domain_filter/) | 17.0.1.2.1 |  | Show event tickets only to users matching a partner domain.
 [event_ticket_individual_invoice_lines](event_ticket_individual_invoice_lines/) | 17.0.1.1.0 |  | Splits e.g. line with 3 event tickets into separate invoice lines for each
 [event_ticket_product_qty_auto_discount](event_ticket_product_qty_auto_discount/) | 17.0.1.0.0 |  | Add automatic quantity discounts for event ticket products
-[event_ticket_purchase_options](event_ticket_purchase_options/) | 17.0.1.0.0 |  | Event Ticket Registration: Self or Invite Others
+[event_ticket_purchase_options](event_ticket_purchase_options/) | 17.0.1.1.0 |  | Event Ticket Registration: Self or Invite Others
+[event_ticket_purchase_options_confirmation](event_ticket_purchase_options_confirmation/) | 17.0.1.1.1 |  | Guide buyers to their registrations from the order confirmation page
 [event_use_tree_as_default_view](event_use_tree_as_default_view/) | 17.0.1.0.0 |  | Use tree instead of kanban as a default view for event
 [event_visibility](event_visibility/) | 17.0.1.1.0 |  | Event Visibility
 [partner_event_prioritize_users_and_contacts_when_finding_partner](partner_event_prioritize_users_and_contacts_when_finding_partner/) | 17.0.1.0.2 |  | Modify OCA module's partner searching logic to better support cases where there are multiple partners with same email address
@@ -104,7 +106,7 @@ addon | version | maintainers | summary
 [website_event_track_speaker_order](website_event_track_speaker_order/) | 17.0.1.0.0 |  | Always show Track Speaker Order
 [website_event_waiting_list](website_event_waiting_list/) | 17.0.1.0.3 |  | Adds a waiting list functionality to Events.
 [website_event_wording_koulutus](website_event_wording_koulutus/) | 17.0.1.0.0 |  | Overrides website_event's Finnish translations to use 'koulutus' instead of 'tapahtuma'
-[website_my_events](website_my_events/) | 17.0.1.0.0 |  | My events in website portal
+[website_my_events](website_my_events/) | 17.0.1.1.0 |  | My events in website portal
 
 
 Unported addons

@@ -14,7 +14,7 @@ class WebsiteEventMultifeed(models.Model):
 
     name = fields.Char(required=True, translate=True)
     description = fields.Text(translate=True)
-    feed_url = fields.Char(readonly=1, compute="_compute_feed_url")
+    feed_url = fields.Char(readonly=True, compute="_compute_feed_url")
     lang = fields.Selection(
         required=True,
         selection=_get_lang,
