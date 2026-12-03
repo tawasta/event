@@ -13,7 +13,7 @@ addon | version | maintainers | summary
 --- | --- | --- | ---
 [event_access_mail_template_preview_from_event_form](event_access_mail_template_preview_from_event_form/) | 17.0.1.0.0 |  | Allow regular users to see mail template preview
 [event_analytic_distribution](event_analytic_distribution/) | 17.0.1.0.0 |  | Add analytic distribution support for events
-[event_analytic_distribution_mass_creation](event_analytic_distribution_mass_creation/) | 17.0.1.0.0 |  | Batch generate event ticket analytic distributions from product rules
+[event_analytic_distribution_mass_creation](event_analytic_distribution_mass_creation/) | 17.0.1.1.1 |  | Batch generate event ticket analytic distributions from product rules
 [event_attachment_field_base](event_attachment_field_base/) | 17.0.1.1.0 |  | Adds a separate notebook tab for attachment modules' fields
 [event_attachment_field_other_generic](event_attachment_field_other_generic/) | 17.0.1.0.1 |  | Attachment with public URL, to be embedded into event e-mails
 [event_attachment_field_program](event_attachment_field_program/) | 17.0.1.0.1 |  | Attachment with public URL, to be embedded into event e-mails
@@ -48,6 +48,7 @@ addon | version | maintainers | summary
 [event_single_ticket_purchase](event_single_ticket_purchase/) | 17.0.1.0.0 |  | Event Single Ticket Purchase
 [event_survey_results_to_excel](event_survey_results_to_excel/) | 17.0.1.0.0 |  | Create a xlsx report from event's questions
 [event_template_disable_after_create](event_template_disable_after_create/) | 17.0.1.0.0 |  | Disable changing template after creation
+[event_ticket_default_account_rules](event_ticket_default_account_rules/) | 17.0.1.0.0 |  | Suggest the income account of ticket invoice lines from product rules
 [event_ticket_domain_filter](event_ticket_domain_filter/) | 17.0.1.2.1 |  | Show event tickets only to users matching a partner domain.
 [event_ticket_individual_invoice_lines](event_ticket_individual_invoice_lines/) | 17.0.1.1.0 |  | Splits e.g. line with 3 event tickets into separate invoice lines for each
 [event_ticket_product_qty_auto_discount](event_ticket_product_qty_auto_discount/) | 17.0.1.0.0 |  | Add automatic quantity discounts for event ticket products

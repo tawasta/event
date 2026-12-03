@@ -65,6 +65,12 @@ class Event(models.Model):
                 event._has_outdated_distribution_models(generated_models, event_plan)
             )
 
+    @api.constrains("tag_ids")
+    def _check_single_analytic_accounting_tag(self):
+        """Run check to ensure max 1 analytic accounting tag is used"""
+        for event in self:
+            event.tag_ids._check_single_analytic_accounting_tag(event.display_name)
+
     def _get_synced_distribution_models(self, distribution_models):
         """Pick the generated models of tickets that have no manual model."""
         manual_tickets = []

@@ -14,7 +14,7 @@ Event: Analytic Distribution Mass Creation
 * Intended for situations where the same ticket product is used for
   several events that are allocated differently in analytic accounting,
   and where events have so many tickets that adding the analytic
-  distribution models one by one is not feasible.
+  distribution models one by one by the user manually is not feasible.
 
 Configuration
 =============
@@ -39,6 +39,8 @@ Usage
   searched for. If found, an analytic distribution
   model is created for the event + ticket combination, with 100%
   allocated to the analytic account of the rule.
+* The generated models are suggested on the sale order and invoice lines
+  of the tickets in the same way as manually created ones.
 * If event analytic accounts are enabled in the settings, the event gets
   its own analytic account in the selected plan. Each generated analytic
   distribution model then allocates 100% to the rule's analytic account

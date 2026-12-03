@@ -21,7 +21,7 @@
 {
     "name": "Event: Analytic Distribution Mass Creation",
     "summary": "Batch generate event ticket analytic distributions from product rules",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.1.1",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",
