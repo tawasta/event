@@ -16,6 +16,17 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: event_analytic_distribution_mass_creation
+#. odoo-python
+#: code:addons/event_analytic_distribution_mass_creation/models/event_tag.py:0
+#, python-format
+msgid ""
+"%(name)s has several tags from the categories used in analytic accounting "
+"rules: %(tags)s. Keep only one of them."
+msgstr ""
+"Kohteella %(name)s on useita tunnisteita analyyttisen kirjanpidon säännöissä "
+"käytetyistä kategorioista: %(tags)s. Säilytä niistä vain yksi."
+
+#. module: event_analytic_distribution_mass_creation
 #: model:ir.model.fields,help:event_analytic_distribution_mass_creation.field_event_tag_category__use_in_analytic_accounting_rules
 msgid ""
 "Allow selecting the tags of this category in the event analytic accounting "
@@ -187,6 +198,7 @@ msgid "Event Analytic Plan"
 msgstr "Tapahtumien analyyttinen suunnitelma"
 
 #. module: event_analytic_distribution_mass_creation
+#: model:ir.model,name:event_analytic_distribution_mass_creation.model_event_tag
 #: model:ir.model.fields,field_description:event_analytic_distribution_mass_creation.field_product_event_analytic_accounting_rule__event_tag_id
 msgid "Event Tag"
 msgstr "Tapahtuman tunniste"
@@ -195,6 +207,11 @@ msgstr "Tapahtuman tunniste"
 #: model:ir.model,name:event_analytic_distribution_mass_creation.model_event_tag_category
 msgid "Event Tag Category"
 msgstr "Tapahtuman tunnisteen kategoria"
+
+#. module: event_analytic_distribution_mass_creation
+#: model:ir.model,name:event_analytic_distribution_mass_creation.model_event_type
+msgid "Event Template"
+msgstr "Tapahtuman mallipohja"
 
 #. module: event_analytic_distribution_mass_creation
 #. odoo-python

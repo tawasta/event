@@ -14,7 +14,7 @@ Event: Analytic Distribution Mass Creation
 * Intended for situations where the same ticket product is used for
   several events that are allocated differently in analytic accounting,
   and where events have so many tickets that adding the analytic
-  distribution models one by one is not feasible.
+  distribution models one by one by the user manually is not feasible.
 
 Configuration
 =============
