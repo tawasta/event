@@ -10,11 +10,8 @@ This module extends Odoo Events to support **attendance certificates** with:
 
 * PDF certificate generation
 * Download from the portal (My Events)
-* Automatic email sending after event completion
+* Optional automatic email sending after event completion
 * Configurable certificate content and signature
-
-The feature is designed to work seamlessly with the standard Odoo
-``event`` and ``website_event`` applications.
 
 Features
 ========

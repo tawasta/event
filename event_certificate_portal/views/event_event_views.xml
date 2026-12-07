@@ -11,11 +11,13 @@
                         <group>
                             <field name="certificate_lang" />
                             <field name="certificate_enabled" />
-                            <field name="certificate_send_email" />
+                            <field
+                                name="certificate_send_email"
+                                invisible="not certificate_enabled"
+                            />
                         </group>
                         <group>
                             <field name="certificate_duration_text" />
-                            <field name="certificate_lecturer_id" />
                         </group>
                         <group>
                             <field name="certificate_program_text" />

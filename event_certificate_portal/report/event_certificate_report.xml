@@ -48,7 +48,6 @@
         />
         <t t-set="city_text" t-value="company.city or ''" />
         <t t-set="duration_text" t-value="event.certificate_duration_text or ''" />
-        <t t-set="lecturer_name" t-value="event.certificate_lecturer_id.name or ''" />
         <t
             t-set="signatory_name"
             t-value="company.event_certificate_signatory_name or ''"
