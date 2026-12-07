@@ -6,7 +6,7 @@ class EventEvent(models.Model):
 
     certificate_enabled = fields.Boolean(
         string="Certificates enabled",
-        help="Enable attendance certificates for this event.",
+        help="Enable downloading attendance certificates for this event in the portal.",
         tracking=True,
     )
     certificate_send_email = fields.Boolean(
@@ -21,6 +21,9 @@ class EventEvent(models.Model):
         string="Certificate duration",
         help="Free text shown on the certificate, for example: 2 x 45 min",
     )
+
+    # Legacy field current not shown anywhere: instead same information is written
+    # into the programme freetext field
     certificate_lecturer_id = fields.Many2one(
         comodel_name="res.partner",
         string="Lecturer on certificate",
