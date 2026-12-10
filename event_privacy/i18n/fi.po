@@ -15,14 +15,27 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: event_privacy
+#: model_terms:ir.ui.view,arch_db:event_privacy.registration_attendee_details_privacy
+msgid "Consents"
+msgstr "Suostumukset"
+
+#. module: event_privacy
+#: model_terms:ir.ui.view,arch_db:event_privacy.registration_attendee_details_privacy
+msgid "Consents marked with * are required."
+msgstr "Tähdellä (*) merkityt suostumukset ovat pakollisia."
+
+#. module: event_privacy
 #: model:ir.model.fields,field_description:event_privacy.field_privacy_activity__constr_mandatory
 msgid "Mandatory Answer"
 msgstr "Pakollinen vastaus"
 
 #. module: event_privacy
-#: model_terms:ir.ui.view,arch_db:event_privacy.registration_attendee_details_privacy
-msgid "Permissions"
-msgstr "Luvat"
+#: model_terms:ir.ui.view,arch_db:event_privacy.registration_template_privacy
+msgid ""
+"Registration was not completed. Accept the mandatory consents and try again."
+msgstr ""
+"Ilmoittautuminen ei onnistunut. Hyväksy pakolliset suostumukset ja yritä "
+"uudelleen."
 
 #. module: event_privacy
 #: model:ir.model.fields,field_description:event_privacy.field_event_event__privacy_ids

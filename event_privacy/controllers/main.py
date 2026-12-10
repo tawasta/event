@@ -60,7 +60,10 @@ class EventRegistrationPrivacy(WebsiteEventController):
         # sudo: the public visitor is not allowed to read privacy activities
         mandatory = event.sudo().privacy_ids.filtered("constr_mandatory")
         if any(not privacy_vals.get(f"privacy_{a.id}") for a in mandatory):
-            return request.redirect(f"/event/{event.id}/register")
+            return request.redirect(
+                f"/event/{event.id}/register"
+                "?registration_error_code=privacy_consent_missing"
+            )
         request.event_privacy_form_vals = privacy_vals
         return super().registration_confirm(event, **post)
 

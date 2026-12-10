@@ -20,7 +20,7 @@
 {
     "name": "Website Event Cancellation",
     "summary": "Cancel events and event registrations through website.",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",
@@ -38,4 +38,9 @@
         "data/email_template_views.xml",
         "data/email_template_data.xml",
     ],
+    "assets": {
+        "web.assets_frontend": [
+            "website_event_cancellation/static/src/interactions/cancel_dialog.js",
+        ],
+    },
 }
