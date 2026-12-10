@@ -21,7 +21,7 @@
 {
     "name": "Website Event Waiting List",
     "summary": "Adds a waiting list functionality to Events.",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.2.1",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",
@@ -42,7 +42,7 @@
     ],
     "assets": {
         "web.assets_frontend": [
-            "website_event_waiting_list/static/src/interactions/waiting_list_dialog.js",
+            "website_event_waiting_list/static/src/interactions/waiting_list_dialog.esm.js",
         ],
     },
 }
