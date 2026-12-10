@@ -16,6 +16,8 @@ Usage
 No configuration is needed. When a waiting attendee confirms a seat of a ticket
 that costs money, the ticket is added to the cart and the attendee goes to the
 checkout. The registration stays on the waiting list until the order is paid.
+The confirmation dialog of such a ticket shows its price, tells that the seat
+is confirmed when the payment is complete, and its button is *Go to payment*.
 
 * If the order is cancelled, or the ticket is removed from the cart before the
   payment, the registration goes back to the waiting list.

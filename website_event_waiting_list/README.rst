@@ -31,11 +31,14 @@ their own email templates:
 Usage
 =====
 
-When all the seats are taken, the event page still offers the *Register* button.
-The registrations that do not fit the free seats join the waiting list, also in
-the middle of an order: the first ones get the seats and the rest wait. This
-works the same whether the seats are limited for the event, for a slot or for a
-ticket.
+When all the seats are taken, the event page offers the *Join the waiting list*
+button. One seat of a sold out event, slot or ticket can be ordered, and it
+joins the waiting list. A ticket that still has seats is registered as in
+Odoo, limited by the free seats. This works the same whether the seats are
+limited for the event, for a slot or for a ticket.
+
+If the last seats are taken while a visitor is registering, the registrations
+that no longer fit join the waiting list instead of being rejected.
 
 Waiting registrations do not take a seat and do not get the registration mails
 or the event reminders. They get the mail about joining the waiting list, and
@@ -46,6 +49,11 @@ registration while a seat is available (the first one who confirms gets it),
 or leave the waiting list. The registrations of the waiting list can also be
 mailed again from the list of attendees with the action
 *Send event confirmation mail*, and confirmed or cancelled by hand.
+
+The page title is *Manage your waiting list registration*. When a confirmation
+dialog opens, the keyboard focus moves to the button that closes it without
+changes. The note that someone else took the seat is shown only while the
+registration is still on the waiting list.
 
 Known issues / Roadmap
 ======================

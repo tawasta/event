@@ -68,20 +68,22 @@
         class="alert alert-warning m-3 small"
         role="status"
       >
-        <b>Sold Out</b> - your registration joins the waiting list. You will get
-        an email if a seat becomes available.
+        <!-- On one line: a term that starts with an element keeps its line
+             break, so it would not match its translation -->
+        <b
+      >Sold Out</b> - your registration joins the waiting list. You will get an email if a seat becomes available.
       </div>
     </xpath>
-    <!-- Seats do not limit how many can be ordered for the waiting list: the
-         ones that do not fit wait. Only the limit per order of the ticket does. -->
+    <!-- A sold out ticket can be ordered once, for the waiting list. The
+         others keep the limit of core. -->
     <xpath
       expr="//div[@id='o_wevent_tickets_collapse']//t[@t-set='max_input_value']"
       position="after"
     >
       <t
-        t-if="event.waiting_list"
+        t-if="event.waiting_list and not max_input_value"
         t-set="max_input_value"
-        t-value="event._get_waiting_list_order_limit(ticket)"
+        t-value="1"
       />
     </xpath>
     <xpath
@@ -168,9 +170,9 @@
       position="after"
     >
       <t
-        t-if="event.waiting_list"
+        t-if="event.waiting_list and not max_input_value"
         t-set="max_input_value"
-        t-value="event._get_waiting_list_order_limit(tickets)"
+        t-value="1"
       />
     </xpath>
   </template>
@@ -207,13 +209,13 @@
     inherit_id="website_event.registration_complete"
     name="Registration Completed"
   >
-    <xpath expr="//h1[@class='h3-fs']" position="attributes">
+    <xpath expr="//h1[hasclass('h3-fs')]" position="attributes">
       <attribute name="t-if">not all_waiting</attribute>
     </xpath>
-    <xpath expr="//h1[@class='h3-fs']" position="after">
+    <xpath expr="//h1[hasclass('h3-fs')]" position="after">
       <h1 t-if="all_waiting" class="h3-fs">Joined the waiting list!</h1>
     </xpath>
-    <xpath expr="//u[a[@class='h4 text-primary']]" position="after">
+    <xpath expr="//u[a[hasclass('h4', 'text-primary')]]" position="after">
       <div t-if="waiting_attendees" class="alert alert-info mt-3" role="status">
         <t
           t-if="all_waiting"

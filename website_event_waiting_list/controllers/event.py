@@ -18,7 +18,6 @@
 #
 ##############################################################################
 import logging
-from collections import Counter
 
 from odoo import http
 from odoo.exceptions import ValidationError
@@ -33,57 +32,48 @@ _logger = logging.getLogger(__name__)
 
 class WebsiteEventControllerWaiting(WebsiteEventController):
     def _prepare_registration_new_values(self, event, **post):
-        """Let the attendee-details form render also for more than the free seats.
+        """Let one seat of a sold out ticket be ordered for the waiting list.
 
-        Core stops an order that is bigger than the seats left. With a waiting
-        list the seats left do not limit the order: the registrations that do not
-        fit wait. The order is capped by the total seats and the limit per order
-        (see ``event.event._get_waiting_list_order_limit``).
+        Core stops an order of a sold out ticket. With a waiting list it can be
+        ordered once, and the registration joins the waiting list. The other
+        tickets keep the limits of core, so their seats are not counted with the
+        waiting ones.
         """
         values = super()._prepare_registration_new_values(event, **post)
-        if values and event.waiting_list:
-            values["availability_check"] = True
-            values["limit_check"] = not any(
-                order["quantity"] > event._get_waiting_list_order_limit(order["ticket"])
-                for order in values["tickets"]
-            )
+        if not values or not event.waiting_list:
+            return values
+        slot = request.env["event.slot"].browse(int(values["event_slot_id"] or 0))
+        no_ticket = request.env["event.event.ticket"]
+        orders = values["tickets"]
+        sold_out = event._are_sold_out(
+            [(slot, order["ticket"] or no_ticket) for order in orders]
+        )
+        waiting, seated = [], []
+        for order, is_sold_out in zip(orders, sold_out, strict=True):
+            (waiting if is_sold_out else seated).append(order)
+        waiting_ok = all(order["quantity"] <= 1 for order in waiting)
+        seated_ok = all(
+            order["quantity"] <= order["current_limit_per_order"] for order in seated
+        )
+        values["limit_check"] = waiting_ok and seated_ok
+        if event.seats_limited:
+            seats_available = slot.seats_available if slot else event.seats_available
+            # Below zero when the limit was lowered under the registrations
+            values["availability_check"] = sum(
+                order["quantity"] for order in seated
+            ) <= max(seats_available, 0)
         return values
-
-    def _exceeds_waiting_list_order_limit(self, event, form_details):
-        """Whether the submitted attendees are more than the limit per order.
-
-        The seats no longer limit an order of a waiting-list event, so the number
-        of registrations one submission can create is capped here. The numbers
-        come from the browser, which cannot be trusted.
-        """
-        count_per_ticket = Counter(
-            data.get("event_ticket_id")
-            for data in self._process_attendees_form(event, form_details)
-        )
-        tickets = (
-            request.env["event.event.ticket"]
-            .sudo()
-            .browse([ticket_id for ticket_id in count_per_ticket if ticket_id])
-        )
-        return any(
-            count > event._get_waiting_list_order_limit(tickets.browse(ticket_id))
-            for ticket_id, count in count_per_ticket.items()
-        )
 
     @http.route()
     def registration_confirm(self, event, **post):
-        """Let oversold submissions become waiting-list registrations.
+        """Let one seat of a sold out slot or ticket join the waiting list.
 
-        Only the first check of core, that stops an order bigger than the seats
-        left, is skipped (see ``event.event._verify_seats_availability``). The
-        registrations are created without the flag: the ones that do not fit
-        are created as waiting, and the check of core guards the rest.
+        Only the first check of core, which stops an order of a sold out slot or
+        ticket, allows one seat of it (see
+        ``event.event._verify_seats_availability``). A cancelled or ended event
+        has no waiting list, so core's check stays for it.
         """
-        if event.waiting_list:
-            if self._exceeds_waiting_list_order_limit(event, post):
-                return request.redirect(
-                    f"/event/{event.id}/register?registration_error_code=insufficient_seats"
-                )
+        if event.waiting_list and event.event_registrations_open:
             event = event.with_context(**{BYPASS_SEATS_CHECK_CONTEXT_KEY: True})
         return super().registration_confirm(event, **post)
 
@@ -135,7 +125,7 @@ class WebsiteEventControllerWaiting(WebsiteEventController):
         """
         registration = self._get_waiting_registration(event, token)
         if not registration:
-            return request.not_found()
+            raise request.not_found()
         return request.render(
             "website_event_waiting_list.manage_waiting_registration",
             {
@@ -159,7 +149,7 @@ class WebsiteEventControllerWaiting(WebsiteEventController):
         """Confirm or cancel the waiting registration. Only POST changes the state."""
         registration = self._get_waiting_registration(event, token)
         if not registration:
-            return request.not_found()
+            raise request.not_found()
         confirm_failed = False
         # Only a registration on the waiting list can be changed from here
         if registration.state == "wait":
