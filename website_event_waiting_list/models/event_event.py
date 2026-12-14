@@ -17,7 +17,10 @@
 #    along with this program. If not, see http://www.gnu.org/licenses/agpl.html
 #
 ##############################################################################
+from collections import defaultdict
+
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 BYPASS_SEATS_CHECK_CONTEXT_KEY = "website_event_waiting_list_bypass_seats_check"
 
@@ -84,21 +87,17 @@ class EventEvent(models.Model):
                 event.event_registrations_open = event._is_waiting_list_joinable()
         return res
 
-    def _get_waiting_list_order_limit(self, ticket=None):
-        """Most tickets of one kind that an order for the waiting list can have.
+    def _are_sold_out(self, slot_tickets):
+        """Whether each (slot, ticket) has no seat left, in the given order.
 
-        More than the seats of the event (or slot) or of the ticket could never be
-        confirmed, so the order is capped by them, and by the limit per order of
-        the ticket. The seats left do not count: the ones that do not fit wait.
+        Core answers the seats left, so every way of limiting seats is covered.
+        They are below zero when the limit was lowered under the registrations.
         """
         self.ensure_one()
-        ticket = ticket or self.env["event.event.ticket"]
-        limits = [self.EVENT_MAX_TICKETS, ticket.limit_max_per_order]
-        if self.seats_limited:
-            limits.append(self.seats_max)
-        if ticket.seats_limited:
-            limits.append(ticket.seats_max)
-        return min(limit for limit in limits if limit > 0)
+        return [
+            available is not None and available <= 0
+            for available in self._get_seats_availability(slot_tickets)
+        ]
 
     def _is_over(self):
         """Whether the event is cancelled, in an end stage or past its end."""
@@ -152,17 +151,48 @@ class EventEvent(models.Model):
         self.env.invalidate_all()
 
     def _verify_seats_availability(self, slot_tickets):
-        """Skip the seat-overflow block for the website registration of this module.
+        """Let one seat of a sold out slot or ticket be ordered for the waiting list.
 
-        An overflowing submission should become a waiting registration, not be
-        rejected. Only the check of ``registration_confirm`` carries the flag: the
-        registrations are created without it, so the check of core still guards
-        them, and the ones over the limit are created as waiting.
+        Only the check of ``registration_confirm`` carries the flag. A sold out
+        combination may be ordered once, and it is created as waiting. Core checks
+        the others. The registrations are created without the flag, so the check
+        of core still guards them.
         """
         self.ensure_one()
-        if self.waiting_list and self.env.context.get(BYPASS_SEATS_CHECK_CONTEXT_KEY):
-            return
-        return super()._verify_seats_availability(slot_tickets)
+        if not (
+            self.waiting_list and self.env.context.get(BYPASS_SEATS_CHECK_CONTEXT_KEY)
+        ):
+            return super()._verify_seats_availability(slot_tickets)
+        return super()._verify_seats_availability(
+            self._get_waiting_list_seats_to_verify(slot_tickets)
+        )
+
+    def _get_waiting_list_seats_to_verify(self, slot_tickets):
+        """Return what core has to check of an order with sold out seats in it.
+
+        A sold out combination may be ordered once and is left out. Core checks
+        each of the others alone, so their sum is also checked against the seats
+        of the event or slot: one order is never split into seated and waiting.
+        """
+        sold_out = self._are_sold_out(
+            [(slot, ticket) for slot, ticket, _count in slot_tickets]
+        )
+        seated = []
+        count_per_slot = defaultdict(int)
+        for (slot, ticket, count), is_sold_out in zip(
+            slot_tickets, sold_out, strict=True
+        ):
+            if not is_sold_out:
+                seated.append((slot, ticket, count))
+                count_per_slot[slot] += count
+            elif count > 1:
+                raise ValidationError(
+                    self.env._("Only one seat can be ordered for the waiting list.")
+                )
+        no_ticket = self.env["event.event.ticket"]
+        return seated + [
+            (slot, no_ticket, count) for slot, count in count_per_slot.items()
+        ]
 
     @api.model_create_multi
     def create(self, vals_list):

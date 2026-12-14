@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- A paid seat is confirmed through the checkout (see the controller), so
+       the dialog tells the price and that the payment confirms the seat. -->
+  <template
+    id="manage_waiting_registration_paid"
+    inherit_id="website_event_waiting_list.manage_waiting_registration"
+    name="Manage Waiting List Registration: paid ticket"
+  >
+    <xpath expr="//div[@id='confirm_waiting_modal']" position="before">
+      <t
+        t-set="paid_ticket"
+        t-value="registration.event_ticket_id.price and registration.event_ticket_id"
+      />
+    </xpath>
+    <xpath
+      expr="//div[@id='confirm_waiting_modal']//p[hasclass('text-muted')]"
+      position="after"
+    >
+      <t t-if="paid_ticket">
+        <!-- The price is shown as core shows the price of a ticket -->
+        <t
+          t-set="price_options"
+          t-value="{'widget': 'monetary', 'from_currency': event.company_id.sudo().currency_id, 'display_currency': website.currency_id}"
+        />
+        <dl class="mb-3">
+          <dt class="fw-normal text-muted">Price</dt>
+          <dd class="fs-5 fw-bold mb-0">
+            <span
+              t-if="website.show_line_subtotals_tax_selection == 'tax_excluded'"
+              t-field="paid_ticket.price_reduce"
+              t-options="price_options"
+            />
+            <span
+              t-else=""
+              t-field="paid_ticket.price_reduce_taxinc"
+              t-options="price_options"
+            />
+          </dd>
+        </dl>
+        <p class="mb-4">Your seat is confirmed when the payment is complete.</p>
+      </t>
+    </xpath>
+    <xpath
+      expr="//div[@id='confirm_waiting_modal']//button[@type='submit']"
+      position="attributes"
+    >
+      <attribute name="t-if">not paid_ticket</attribute>
+    </xpath>
+    <xpath
+      expr="//div[@id='confirm_waiting_modal']//button[@type='submit']"
+      position="after"
+    >
+      <button
+        t-if="paid_ticket"
+        type="submit"
+        class="btn btn-primary order-sm-2"
+      >Go to payment</button>
+    </xpath>
+  </template>
+</odoo>

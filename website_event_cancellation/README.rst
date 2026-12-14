@@ -23,6 +23,9 @@ the registration emails.
   * when the registration is cancelled: a *Register again* button, if the
     registration of the event is open
 
+* The page title is *Manage your registration*. When the confirmation dialog
+  opens, the keyboard focus moves to the *Keep registration* button.
+
 * Cancelling is done with a protected POST request. The rules (cancelling
   allowed, deadline, registration state) are checked on the server and not
   only on the page.

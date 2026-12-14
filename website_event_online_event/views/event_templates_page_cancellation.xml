@@ -7,7 +7,7 @@
   >
     <xpath expr="//div[@id='event-information']/p[@id='location']" position="after">
       <div t-if="event.is_online_event" class="mt-4 online-event">
-        <h5 class="text-secondary font-weight-bold">Online</h5>
+        <p class="fw-bold">Online</p>
       </div>
       <div
         t-elif="not event.is_online_event and event.video_conference_link"
@@ -17,7 +17,7 @@
       </div>
     </xpath>
     <xpath
-      expr="//div[@id='event-information']/h5[@class='mt-4']"
+      expr="//div[@id='event-information']/h3[hasclass('mt-4')]"
       position="attributes"
     >
       <attribute name="t-if">not event.is_online_event</attribute>

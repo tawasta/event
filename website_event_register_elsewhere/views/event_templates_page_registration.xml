@@ -9,6 +9,8 @@
     name="Registration"
   >
     <xpath expr="//a[contains(@t-att-href, '/register')]" position="before">
+      <!-- The text, the icon and the hidden note stay on one line: they are
+           one term, which must match its translation -->
       <a
         t-if="event.registration_elsewhere and event.registration_link and event.event_registrations_open"
         t-att-href="event.registration_link"
@@ -16,7 +18,9 @@
         rel="noopener"
         t-attf-class="btn btn-primary {{cta_additional_classes}}"
       >
-        Register <i class="fa fa-external-link ms-1" aria-hidden="true" />
+        Register <i class="fa fa-external-link ms-1" aria-hidden="true" /> <span
+        class="visually-hidden"
+      >(opens in a new tab)</span>
       </a>
     </xpath>
     <xpath expr="//a[contains(@t-att-href, '/register')]" position="attributes">

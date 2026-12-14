@@ -5,12 +5,11 @@
     inherit_id="website_event.event_description_full"
     name="Event Description"
   >
-    <xpath
-      expr="//div[@t-if='opt_event_location_block and event.address_id']"
-      position="after"
-    >
+    <!-- After the whole t-if/t-elif location chain of core, not between its
+         branches: an element between them would take over core's t-elif. -->
+    <xpath expr="//div[@t-elif='opt_event_location_block']" position="after">
       <div
-        t-if="event.is_online_event"
+        t-if="opt_event_location_block and event.is_online_event"
         class="o_wevent_sidebar_block o_wevent_bordered_block pb-3 mb-4"
       >
         <div>
@@ -21,6 +20,9 @@
           <p>Event also includes a video conference.</p>
         </div>
       </div>
+    </xpath>
+    <xpath expr="//div[@t-elif='opt_event_location_block']" position="attributes">
+      <attribute name="t-elif" separator="and" add="not event.is_online_event" />
     </xpath>
     <xpath
       expr="//div[@t-if='opt_event_location_block and event.address_id']"
@@ -34,19 +36,37 @@
     inherit_id="website_event.registration_complete"
     name="Registration Completed"
   >
-    <xpath expr="//div[@class='mt-4']" position="after">
-      <div t-if="event.is_online_event" class="mt-4 online-event">
-        <h5 class="text-secondary font-weight-bold">Online</h5>
-      </div>
+    <!-- Only the address of the event details block: it also holds the
+         organizer's contact details, and the calendar links block before it
+         has the same class. -->
+    <xpath
+      expr="//div[hasclass('mt-4')]/h5[@t-field='event.address_id']"
+      position="before"
+    >
+      <p t-if="event.is_online_event" class="fw-bold online-event">Online</p>
+    </xpath>
+    <xpath
+      expr="//div[hasclass('mt-4')]/h5[@t-field='event.address_id']"
+      position="attributes"
+    >
+      <attribute name="t-if">not event.is_online_event</attribute>
+    </xpath>
+    <xpath
+      expr="//div[hasclass('mt-4')]/a[@t-field='event.address_id']"
+      position="attributes"
+    >
+      <attribute name="t-if">not event.is_online_event</attribute>
+    </xpath>
+    <xpath
+      expr="//div[hasclass('mt-4')][h5[@t-field='event.address_id']]"
+      position="after"
+    >
       <div
-        t-elif="not event.is_online_event and event.video_conference_link"
+        t-if="not event.is_online_event and event.video_conference_link"
         class="pt-3"
       >
         <p>Event also includes a video conference.</p>
       </div>
-    </xpath>
-    <xpath expr="//div[@class='mt-4']" position="attributes">
-      <attribute name="t-if">not event.is_online_event</attribute>
     </xpath>
   </template>
 </odoo>

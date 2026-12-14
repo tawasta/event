@@ -235,6 +235,11 @@ msgid "Mail confirmation email to waiting list contacts"
 msgstr "Vahvistusviesti jonotuslistan yhteyshenkilöille"
 
 #. module: website_event_waiting_list
+#: model_terms:ir.ui.view,arch_db:website_event_waiting_list.manage_waiting_registration
+msgid "Manage your waiting list registration"
+msgstr "Jonopaikan hallinta"
+
+#. module: website_event_waiting_list
 #: model_terms:ir.ui.view,arch_db:website_event_waiting_list.view_event_registration_form_waiting_list
 #: model_terms:ir.ui.view,arch_db:website_event_waiting_list.view_event_registration_tree_waiting_list
 msgid "Move to Waiting List"
@@ -254,6 +259,12 @@ msgstr "Nimi"
 #: model_terms:ir.ui.view,arch_db:website_event_waiting_list.manage_waiting_registration
 msgid "Not now"
 msgstr "Ei nyt"
+
+#. module: website_event_waiting_list
+#. odoo-python
+#: code:addons/website_event_waiting_list/models/event_event.py:0
+msgid "Only one seat can be ordered for the waiting list."
+msgstr "Jonotuslistalle voi tilata vain yhden paikan."
 
 #. module: website_event_waiting_list
 #: model_terms:ir.ui.view,arch_db:website_event_waiting_list.registration_complete_waiting_list

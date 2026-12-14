@@ -22,6 +22,21 @@ msgid "Confirmed From Waiting List"
 msgstr "Vahvistettu jonotuslistalta"
 
 #. module: website_event_sale_waiting_list
+#: model_terms:ir.ui.view,arch_db:website_event_sale_waiting_list.manage_waiting_registration_paid
+msgid "Go to payment"
+msgstr "Siirry maksamaan"
+
+#. module: website_event_sale_waiting_list
+#: model_terms:ir.ui.view,arch_db:website_event_sale_waiting_list.manage_waiting_registration_paid
+msgid "Price"
+msgstr "Hinta"
+
+#. module: website_event_sale_waiting_list
+#: model_terms:ir.ui.view,arch_db:website_event_sale_waiting_list.manage_waiting_registration_paid
+msgid "Your seat is confirmed when the payment is complete."
+msgstr "Paikkasi vahvistuu, kun maksu on suoritettu."
+
+#. module: website_event_sale_waiting_list
 #: model:ir.model.fields,help:website_event_sale_waiting_list.field_event_registration__confirmed_from_waiting_list
 msgid "Set while a waiting-list registration is linked to a sale order for its ticket payment. Distinguishes it from an ordinary cart signup so its state can be kept as 'wait' until the order is actually paid (see _compute_registration_status) and so it can be sent back to the waiting list rather than lost if that order is cancelled or the ticket removed from the cart (see action_cancel and SaleOrder._action_cancel)."
 msgstr "Asetettu, kun jonotuslistan ilmoittautuminen on liitetty myyntitilaukseen lipun maksua varten. Erottaa sen tavallisesta ostoskorin ilmoittautumisesta, jotta sen tila pysyy tilassa 'wait' kunnes tilaus on maksettu ja jotta se voidaan palauttaa jonotuslistalle, jos tilaus perutaan tai lippu poistetaan ostoskorista."

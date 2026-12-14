@@ -7,28 +7,67 @@
     <xpath expr="//div[hasclass('modal-footer')]" position="before">
       <!-- sudo: the public visitor is not allowed to read privacy activities -->
       <div t-if="event.sudo().privacy_ids" class="modal-body border-top">
-        <h5>Permissions</h5>
-        <div class="row">
-          <t t-foreach="event.sudo().privacy_ids" t-as="privacy_activity">
-            <div class="col-md-6 mb-2">
-              <div class="form-check">
-                <input
-                  type="checkbox"
-                  class="form-check-input"
-                  t-attf-id="privacy_#{privacy_activity.id}"
-                  t-attf-name="privacy_#{privacy_activity.id}"
-                  t-att-required="privacy_activity.constr_mandatory or None"
-                />
-                <label
-                  class="form-check-label"
-                  t-attf-for="privacy_#{privacy_activity.id}"
-                >
-                  <t t-esc="privacy_activity.sudo().name" />
-                </label>
+        <fieldset>
+          <legend class="h5">Consents</legend>
+          <p
+            t-if="any(event.sudo().privacy_ids.mapped('constr_mandatory'))"
+            class="form-text mt-0"
+          >Consents marked with * are required.</p>
+          <div class="row">
+            <t t-foreach="event.sudo().privacy_ids" t-as="privacy_activity">
+              <t
+                t-set="description_id"
+                t-value="not is_html_empty(privacy_activity.description) and 'privacy_%s_description' % privacy_activity.id"
+              />
+              <div class="col-md-6 mb-2">
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    t-attf-id="privacy_#{privacy_activity.id}"
+                    t-attf-name="privacy_#{privacy_activity.id}"
+                    t-att-required="privacy_activity.constr_mandatory or None"
+                    t-att-aria-describedby="description_id or None"
+                  />
+                  <label
+                    class="form-check-label"
+                    t-attf-for="privacy_#{privacy_activity.id}"
+                  >
+                    <t t-esc="privacy_activity.name" />
+                    <span
+                      t-if="privacy_activity.constr_mandatory"
+                      aria-hidden="true"
+                    >*</span>
+                  </label>
+                  <div
+                    t-if="description_id"
+                    t-att-id="description_id"
+                    class="form-text"
+                    t-out="privacy_activity.description"
+                  />
+                </div>
               </div>
-            </div>
-          </t>
-        </div>
+            </t>
+          </div>
+        </fieldset>
+      </div>
+    </xpath>
+  </template>
+
+  <template
+    id="registration_template_privacy"
+    inherit_id="website_event.registration_template"
+  >
+    <xpath
+      expr="//div[@t-if=&quot;registration_error_code == 'recaptcha_failed'&quot;]"
+      position="after"
+    >
+      <div
+        t-if="registration_error_code == 'privacy_consent_missing'"
+        class="alert alert-danger my-3"
+        role="alert"
+      >
+        Registration was not completed. Accept the mandatory consents and try again.
       </div>
     </xpath>
   </template>

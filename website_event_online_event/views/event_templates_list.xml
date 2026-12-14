@@ -1,27 +1,62 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
+  <template id="events_list_location_label" name="Online or Hybrid Event Label">
+    <small
+      t-if="event.is_online_event"
+      t-attf-class="o_not_editable fw-bold #{label_class}"
+    >Online</small>
+    <small
+      t-elif="event.video_conference_link"
+      t-attf-class="o_not_editable fw-bold #{hybrid_class}"
+    >Hybrid</small>
+  </template>
+
+  <!-- Core shows the location in both layouts of the list, the grid and the
+       list view, so both get the label. -->
   <template id="events_list_online_event" inherit_id="website_event.events_list">
-    <xpath expr="//small[@itemprop='location']" position="attributes">
+    <!-- One wrapper for the location and the label: the card body spreads its
+         children over the height of the card. -->
+    <xpath
+      expr="//small[@t-if='opt_events_list_columns'][@itemprop='location']"
+      position="before"
+    >
+      <div t-if="opt_events_list_columns" class="d-flex flex-wrap gap-2">
+        <t t-call="website_event_online_event.events_list_location_label">
+          <t t-set="label_class" t-value="''" />
+          <t t-set="hybrid_class" t-value="''" />
+        </t>
+      </div>
+    </xpath>
+    <!-- A move is applied only as a direct child of an xpath. -->
+    <xpath
+      expr="//div[@t-if='opt_events_list_columns']/t[@t-call='website_event_online_event.events_list_location_label']"
+      position="before"
+    >
+      <xpath
+        expr="//small[@t-if='opt_events_list_columns'][@itemprop='location']"
+        position="move"
+      />
+    </xpath>
+    <xpath
+      expr="//small[@t-if='opt_events_list_columns'][@itemprop='location']"
+      position="attributes"
+    >
+      <attribute name="t-if" separator="and" add="not event.is_online_event" />
+    </xpath>
+    <xpath
+      expr="//div[@t-if='not opt_events_list_columns']//small[@itemprop='location']"
+      position="after"
+    >
+      <t t-call="website_event_online_event.events_list_location_label">
+        <t t-set="label_class" t-value="'text-muted'" />
+        <t t-set="hybrid_class" t-value="'text-muted ms-2'" />
+      </t>
+    </xpath>
+    <xpath
+      expr="//div[@t-if='not opt_events_list_columns']//small[@itemprop='location']"
+      position="attributes"
+    >
       <attribute name="t-if">not event.is_online_event</attribute>
     </xpath>
-    <xpath expr="//small[@itemprop='location']" position="after">
-      <div t-if="event.is_online_event" id="online-event-location">
-        <span>Online</span>
-      </div>
-      <div
-        t-elif="not event.is_online_event and event.video_conference_link"
-        id="online-event-location"
-      >
-        <span>Hybrid</span>
-      </div>
-    </xpath>
   </template>
-  <!--     <template
-        id="events_list_location_online_event"
-        inherit_id="website_event_frontend_customization.events_list_location"
-    >
-        <xpath expr="//small[@itemprop='location']" position="attributes">
-            <attribute name="t-if">not event.is_online_event</attribute>
-        </xpath>
-    </template> -->
 </odoo>

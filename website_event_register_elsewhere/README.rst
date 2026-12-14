@@ -20,7 +20,8 @@ chosen.
 Usage
 =====
 
-The event page shows a Register button that opens the link in a new tab. The
+The event page shows a Register button that opens the link in a new tab, which
+the button also tells screen reader users. The
 buttons and the registration form of Odoo are not shown, and the routes of the
 registration of the website are closed: a visitor who sends them directly is
 redirected to the link. The event is open until it is cancelled or over, and its

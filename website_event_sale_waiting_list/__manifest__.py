@@ -21,7 +21,7 @@
 {
     "name": "Website Event Sale Waiting List",
     "summary": "Bridges the waiting list to paid tickets sold through the webshop.",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",
@@ -32,5 +32,7 @@
         "website_event_sale",
         "website_event_waiting_list",
     ],
-    "data": [],
+    "data": [
+        "views/event_templates_page_waiting_list.xml",
+    ],
 }

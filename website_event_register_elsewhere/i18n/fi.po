@@ -25,8 +25,12 @@ msgstr "Verkkosivun osoite, jolla ilmoittautuminen tehdään. Osoitteen on alett
 
 #. module: website_event_register_elsewhere
 #: model_terms:ir.ui.view,arch_db:website_event_register_elsewhere.registration_template_register_elsewhere
-msgid "Register <i class=\"fa fa-external-link ms-1\" aria-hidden=\"true\"/>"
-msgstr "Ilmoittaudu <i class=\"fa fa-external-link ms-1\" aria-hidden=\"true\"/>"
+msgid ""
+"Register <i class=\"fa fa-external-link ms-1\" aria-hidden=\"true\"/> <span "
+"class=\"visually-hidden\">(opens in a new tab)</span>"
+msgstr ""
+"Ilmoittaudu <i class=\"fa fa-external-link ms-1\" aria-hidden=\"true\"/> "
+"<span class=\"visually-hidden\">(avautuu uuteen välilehteen)</span>"
 
 #. module: website_event_register_elsewhere
 #: model:ir.model.fields,field_description:website_event_register_elsewhere.field_event_event__registration_elsewhere
