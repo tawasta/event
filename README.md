@@ -60,6 +60,7 @@ addon | version | maintainers | summary
 [project_event_link](project_event_link/) | 17.0.1.0.0 |  | Link events to projects (1 project -> many events)
 [website_event_after_purchase_configurable_text](website_event_after_purchase_configurable_text/) | 17.0.1.0.0 |  | Replace the core text with one configurable in backend
 [website_event_banner_image](website_event_banner_image/) | 17.0.1.1.0 |  | Add banner image to event from backend
+[website_event_booth_sale_force_login](website_event_booth_sale_force_login/) | 17.0.1.0.0 |  | Force login before booking an event booth
 [website_event_cancellation](website_event_cancellation/) | 17.0.1.0.3 |  | Cancel events and event registrations through website.
 [website_event_cancellation_emails_contact_info_shows_responsible_person](website_event_cancellation_emails_contact_info_shows_responsible_person/) | 17.0.1.0.3 |  | E-mail templates show responsible person's contact info instead or organizer's.
 [website_event_cart_suggested_events](website_event_cart_suggested_events/) | 17.0.1.0.1 |  | Promote related events in cart based on selected event tickets

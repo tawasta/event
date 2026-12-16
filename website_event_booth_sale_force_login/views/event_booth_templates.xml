@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <template
+        id="event_booth_registration"
+        inherit_id="website_event_booth_sale.event_booth_registration"
+    >
+        <xpath
+            expr="//button[hasclass('o_wbooth_registration_submit')]/span"
+            position="attributes"
+        >
+            <attribute name="t-if">not website.is_public_user()</attribute>
+        </xpath>
+        <xpath
+            expr="//button[hasclass('o_wbooth_registration_submit')]/span"
+            position="after"
+        >
+            <span t-else="">Sign in to book</span>
+        </xpath>
+
+        <!-- Wrap so that the note gets its own line right above the button -->
+        <xpath
+            expr="//div[@name='booth_registration_submit']/div"
+            position="attributes"
+        >
+            <attribute name="class" add="flex-wrap" separator=" " />
+        </xpath>
+        <xpath expr="//div[hasclass('o_wbooth_booth_total_price')]" position="before">
+            <div t-if="website.is_public_user()" class="alert alert-info w-100 mb-0">
+                <t
+                    t-if="website.auth_signup_uninvited == 'b2c'"
+                >Booking a booth requires an account. When you continue, you can sign in or sign up, and your booth selection is kept.</t>
+                <t
+                    t-else=""
+                >Booking a booth requires an account. When you continue, you can sign in, and your booth selection is kept.</t>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>
