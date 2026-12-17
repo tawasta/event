@@ -159,6 +159,11 @@ msgstr "Peruutetaanko ilmoittautuminen?"
 
 #. module: website_event_cancellation
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration
+msgid "Cancellation saved"
+msgstr "Peruutus tallennettu"
+
+#. module: website_event_cancellation
+#: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration
 msgid "Cancelled"
 msgstr "Peruttu"
 
