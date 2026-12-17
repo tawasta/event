@@ -19,13 +19,18 @@ class WebsiteEventRssMultifeed(Website):
     )
     def event_multi_feed(self, multifeed, limit="15", **kwargs):
         # Get events belonging to the tags configured in the multifeed.
+        # The feed's tags are read with sudo: the website_event record rule hides
+        # tags without a color or published category from public/portal users,
+        # which would empty the feed.
+        # Events themselves are still searched with regular visitor rights.
+        tag_ids = multifeed.sudo().event_tag_ids.ids
 
         multifeed_events = (
             request.env["event.event"]
             .with_context(lang=multifeed.lang or "en_US")
             .search(
                 [
-                    ("tag_ids", "in", multifeed.event_tag_ids.ids),
+                    ("tag_ids", "in", tag_ids),
                     ("is_published", "=", True),
                     ("date_begin", ">=", fields.Datetime.now()),
                 ],
