@@ -19,7 +19,7 @@ addon | version | maintainers | summary
 [event_attachment_field_program](event_attachment_field_program/) | 17.0.1.0.1 |  | Attachment with public URL, to be embedded into event e-mails
 [event_auditlog_rules](event_auditlog_rules/) | 17.0.1.1.0 |  | Adds audit log rules for events
 [event_batch](event_batch/) | 17.0.1.0.1 |  | Allows creating student batches for event registrations
-[event_certificate_portal](event_certificate_portal/) | 17.0.1.0.2 |  | Attendance certificates for events with portal download and post-event email sending
+[event_certificate_portal](event_certificate_portal/) | 17.0.1.0.3 |  | Attendance certificates for events with portal download and post-event email sending
 [event_default_future_dates](event_default_future_dates/) | 17.0.1.0.0 |  | New and duplicated events' dates default to future instead of today
 [event_disable_quick_create_mail_template](event_disable_quick_create_mail_template/) | 17.0.1.0.0 |  | Prevents quick create mail template on Event
 [event_display_name_dates](event_display_name_dates/) | 17.0.1.1.0 |  | Event Display Name Dates
@@ -60,6 +60,7 @@ addon | version | maintainers | summary
 [project_event_link](project_event_link/) | 17.0.1.0.0 |  | Link events to projects (1 project -> many events)
 [website_event_after_purchase_configurable_text](website_event_after_purchase_configurable_text/) | 17.0.1.0.0 |  | Replace the core text with one configurable in backend
 [website_event_banner_image](website_event_banner_image/) | 17.0.1.1.0 |  | Add banner image to event from backend
+[website_event_booth_sale_force_login](website_event_booth_sale_force_login/) | 17.0.1.0.0 |  | Force login before booking an event booth
 [website_event_cancellation](website_event_cancellation/) | 17.0.1.0.3 |  | Cancel events and event registrations through website.
 [website_event_cancellation_emails_contact_info_shows_responsible_person](website_event_cancellation_emails_contact_info_shows_responsible_person/) | 17.0.1.0.3 |  | E-mail templates show responsible person's contact info instead or organizer's.
 [website_event_cart_suggested_events](website_event_cart_suggested_events/) | 17.0.1.0.1 |  | Promote related events in cart based on selected event tickets
