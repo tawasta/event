@@ -47,7 +47,7 @@ class WebsiteEventControllerCancel(WebsiteEventController):
         sitemap=False,
         readonly=True,
     )
-    def registration_manage(self, event, token, **post):
+    def registration_manage(self, event, token, cancelled=None, **post):
         """Show the registration and, when allowed, the cancel button."""
         registration = self._get_registration_by_token(event, token)
         if not registration:
@@ -58,6 +58,7 @@ class WebsiteEventControllerCancel(WebsiteEventController):
                 "event": event,
                 "registration": registration,
                 "ticket": registration.event_ticket_id,
+                "just_cancelled": cancelled == "1",
             },
         )
 
@@ -74,8 +75,10 @@ class WebsiteEventControllerCancel(WebsiteEventController):
         registration = self._get_registration_by_token(event, token)
         if not registration:
             return request.not_found()
-        # Rules are enforced here, not only by hiding the button in the template
-        if registration.able_to_cancel:
-            registration.action_cancel()
         # Redirect so a page reload does not resubmit the form
-        return request.redirect(request.httprequest.path)
+        path = request.httprequest.path
+        # Rules are enforced here, not only by hiding the button in the template
+        if not registration.able_to_cancel:
+            return request.redirect(path)
+        registration.action_cancel()
+        return request.redirect(f"{path}?cancelled=1")

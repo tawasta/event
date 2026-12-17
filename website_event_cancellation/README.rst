@@ -18,7 +18,8 @@ the registration emails.
   next:
 
   * while cancelling is allowed: the deadline and a *Cancel registration*
-    button that asks for a confirmation
+    button that asks for a confirmation. After the cancellation the page
+    shows a *Cancellation saved* message at the top
   * when the deadline has passed: a note and the email of the organizer
   * when the registration is cancelled: a *Register again* button, if the
     registration of the event is open

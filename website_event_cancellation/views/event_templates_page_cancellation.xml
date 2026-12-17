@@ -21,6 +21,23 @@
     <t t-set="additional_title">Manage your registration</t>
     <t t-call="website_event.layout">
       <div class="container my-5 o_wereg_confirmed">
+        <!-- The flag comes from the URL: a bookmark of a registration that is
+             not cancelled must not claim that the cancellation was saved -->
+        <t
+          t-set="cancel_saved"
+          t-value="just_cancelled and registration.state == 'cancel'"
+        />
+        <div
+          t-if="cancel_saved"
+          class="alert alert-success d-flex gap-3 mb-4"
+          role="status"
+        >
+          <i class="fa fa-fw fa-lg fa-check-circle mt-1" aria-hidden="true" />
+          <div>
+            <p class="fw-semibold mb-1">Cancellation saved</p>
+            <p class="mb-0">Your registration has been cancelled.</p>
+          </div>
+        </div>
         <div
           t-if="event.kanban_state == 'cancel'"
           class="alert alert-danger mb-4"
@@ -43,7 +60,8 @@
                 t-att-href="event.website_url"
               />
             </h1>
-            <p class="lead text-muted mb-0">
+            <!-- The saved message above already tells it -->
+            <p t-if="not cancel_saved" class="lead text-muted mb-0">
               <t
                 t-if="registration.state == 'cancel'"
               >Your registration has been cancelled.</t>

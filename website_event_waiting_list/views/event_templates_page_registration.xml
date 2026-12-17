@@ -215,8 +215,13 @@
     <xpath expr="//h1[hasclass('h3-fs')]" position="after">
       <h1 t-if="all_waiting" class="h3-fs">Joined the waiting list!</h1>
     </xpath>
-    <xpath expr="//u[a[hasclass('h4', 'text-primary')]]" position="after">
-      <div t-if="waiting_attendees" class="alert alert-info mt-3" role="status">
+    <!-- In the left column, where the ticket button of a confirmed registration
+         is: the event details stay on the right as on the core page -->
+    <xpath
+      expr="//t[@t-call='website_event.registration_ticket_access']"
+      position="before"
+    >
+      <div t-if="waiting_attendees" class="alert alert-info mb-3" role="status">
         <t
           t-if="all_waiting"
         >You will be contacted by email if a seat becomes available.</t>

@@ -40,6 +40,11 @@ limited for the event, for a slot or for a ticket.
 If the last seats are taken while a visitor is registering, the registrations
 that no longer fit join the waiting list instead of being rejected.
 
+After registering, the confirmation page tells which registrations joined the
+waiting list and that the attendee is contacted by email if a seat becomes
+available. The note is shown next to the event details, where a confirmed
+registration has its ticket button.
+
 Waiting registrations do not take a seat and do not get the registration mails
 or the event reminders. They get the mail about joining the waiting list, and
 the mail about the seat that opened up.

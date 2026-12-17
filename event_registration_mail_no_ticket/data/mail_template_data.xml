@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+  <!-- Only on install: a ticket attached to the template by hand later stays -->
+  <function model="mail.template" name="write">
+    <value eval="[ref('event.event_subscription')]" />
+    <value
+      eval="{'report_template_ids': [Command.unlink(ref('event.action_report_event_registration_full_page_ticket'))]}"
+    />
+  </function>
+</odoo>
