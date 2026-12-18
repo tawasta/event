@@ -30,11 +30,38 @@ Usage
    attendee has a "Ticket #" heading, survey pages are shown as section
    headings, short questions are placed two per row and an error is shown as
    text below the question. Choice answers are highlighted like in the
-   survey form, and the selected state updates on click.
+   survey form.
+6. The answers are validated with the rules of the survey (required answers,
+   email, length, number and date limits) before the registration is
+   created: the form shows the errors in a summary at the top and below each
+   question, and the server refuses a registration whose answers are not
+   valid. The ticket of each attendee is checked as in core, so a ticket of
+   another event, or one that is not on sale, is refused.
+7. The form can be used with the keyboard and a screen reader: every question
+   has a linked label, choices are radio buttons and checkboxes, required
+   questions are marked, and the dialog moves the focus to the first
+   question when it opens and to the error summary after a failed submit.
+8. Conditional questions are shown when a triggering choice is selected, also
+   in a multiple choice question, and their answers are sent only when they
+   are shown. The "other" choice opens a text field for the answer, and
+   images of the choices are shown to visitors too.
+9. The answers are saved by a queue job about a minute after the
+   registration, so a running job runner is required. Running the job again
+   does not save the answers twice. Each answer sheet has the email, name and
+   phone number of its attendee, also when one user registers several
+   attendees.
+10. Visitors and portal users have no access to the surveys: the form reads
+    them as superuser, so the correct answers of certifications are not
+    exposed.
+11. An Event or Event Template without a survey uses the registration
+    questions of core. The survey answers of a registration are shown to
+    survey users only.
 
 Known issues / Roadmap
 ======================
-\-
+* The attendee dialog of core does not close with the Escape key.
+* The error message of a required question is the one set on the question in
+  the survey.
 
 Credits
 

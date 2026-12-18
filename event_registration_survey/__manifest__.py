@@ -21,7 +21,7 @@
 {
     "name": "Event Registration Survey",
     "summary": "Use a Survey as the Event registration form",
-    "version": "19.0.1.0.2",
+    "version": "19.0.1.1.0",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",
@@ -37,7 +37,6 @@
         "queue_job",
     ],
     "data": [
-        "security/ir.model.access.csv",
         "data/queue_job_data.xml",
         "views/event_views.xml",
         "views/event_registration_attendee_details_template.xml",
@@ -50,7 +49,6 @@
         "web.assets_frontend": [
             "event_registration_survey/static/src/js/event_registration_survey.esm.js",
             "event_registration_survey/static/src/scss/event_registration_survey.scss",
-            "survey/static/src/scss/survey_templates_form.scss",
         ],
     },
 }

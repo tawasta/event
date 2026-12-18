@@ -15,9 +15,40 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: event_registration_survey
+#. odoo-python
+#: code:addons/event_registration_survey/controllers/main.py:0
+msgid "Check the answers of the registration form and try again."
+msgstr "Tarkista ilmoittautumislomakkeen vastaukset ja yritä uudelleen."
+
+#. module: event_registration_survey
 #: model_terms:ir.ui.view,arch_db:event_registration_survey.question_container
-msgid "\" is not supported by the event registration survey form yet."
-msgstr "\" ei ole vielä tuettu tapahtuman ilmoittautumiskyselylomakkeessa."
+msgid "(required)"
+msgstr "(pakollinen)"
+
+#. module: event_registration_survey
+#: model_terms:ir.ui.view,arch_db:event_registration_survey.registration_attendee_details_survey
+msgid "Correct the answers marked below:"
+msgstr "Korjaa alla merkityt vastaukset:"
+
+#. module: event_registration_survey
+#: model_terms:ir.ui.view,arch_db:event_registration_survey.question_container
+msgid "If other, please specify:"
+msgstr "Jos muu, mikä:"
+
+#. module: event_registration_survey
+#: model_terms:ir.ui.view,arch_db:event_registration_survey.registration_attendee_details_survey
+msgid "Questions marked with * are required."
+msgstr "Tähdellä (*) merkittyihin kysymyksiin on vastattava."
+
+#. module: event_registration_survey
+#: model_terms:ir.ui.view,arch_db:event_registration_survey.registration_attendee_details_survey
+msgid "The registration could not be confirmed"
+msgstr "Ilmoittautumista ei voitu vahvistaa"
+
+#. module: event_registration_survey
+#: model_terms:ir.ui.view,arch_db:event_registration_survey.question_container
+msgid "This question cannot be answered in the registration form."
+msgstr "Tähän kysymykseen ei voi vastata ilmoittautumislomakkeella."
 
 #. module: event_registration_survey
 #: model:ir.model.fields,field_description:event_registration_survey.field_survey_user_input_line__string_answer
@@ -176,11 +207,6 @@ msgid "Question answer sheet for this Event"
 msgstr "Tämän tapahtuman kysymysten vastauslomake"
 
 #. module: event_registration_survey
-#: model_terms:ir.ui.view,arch_db:event_registration_survey.question_container
-msgid "Question type \""
-msgstr "Kysymystyyppi \""
-
-#. module: event_registration_survey
 #: model_terms:ir.ui.view,arch_db:event_registration_survey.survey_user_input_view_search_event
 msgid "Registration Survey"
 msgstr "Ilmoittautumiskysely"
@@ -222,6 +248,8 @@ msgid "The answer you entered is not valid."
 msgstr "Antamasi vastaus ei kelpaa."
 
 #. module: event_registration_survey
+#. odoo-python
+#: code:addons/event_registration_survey/models/event_registration.py:0
 #: model_terms:ir.ui.view,arch_db:event_registration_survey.question_container
 msgid "This question requires an answer."
 msgstr "Tähän kysymykseen vaaditaan vastaus."

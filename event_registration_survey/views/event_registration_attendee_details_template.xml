@@ -4,22 +4,69 @@
     id="registration_attendee_details_survey"
     inherit_id="website_event.registration_attendee_details"
   >
-    <!-- Inserted before the t-if below is changed, or re-matching this
-             xpath afterwards would fail (attribute value no longer original). -->
-    <xpath expr="//div[@t-if='event.specific_question_ids']" position="after">
-      <div
-        t-if="event.survey_ids and availability_check and limit_check"
-        class="modal-body"
-        name="survey_question_div"
-        t-att-data-conditional-question-info="json.dumps({
+    <!-- Names the dialog by its title for screen readers -->
+    <xpath expr="//div[@id='modal_attendees_registration']" position="attributes">
+      <attribute name="aria-labelledby">o_wevent_attendees_title</attribute>
+    </xpath>
+    <xpath expr="//h4[hasclass('modal-title')]" position="attributes">
+      <attribute name="id">o_wevent_attendees_title</attribute>
+    </xpath>
+    <!-- The survey answers are validated by the form and the server, which
+         show their own messages instead of the browser's -->
+    <xpath expr="//form[@id='attendee_registration']" position="attributes">
+      <attribute
+        name="t-att-novalidate"
+      >'novalidate' if event.sudo().survey_ids else None</attribute>
+    </xpath>
+    <!-- The surveys are read as superuser: visitors have no access to them -->
+    <xpath expr="//t[@t-foreach='tickets']" position="before">
+      <t
+        t-set="surveys_sudo"
+        t-value="event.sudo().survey_ids.sorted(lambda survey: (not survey.default_survey, survey.id))"
+      />
+      <t
+        t-set="conditional_question_info"
+        t-value="json.dumps({
                     str(survey.id): {
                         'triggered_questions_by_answer': {
                             str(answer.id): triggered_questions.ids
                             for answer, triggered_questions in survey._get_conditional_maps()[1].items()
                         }
                     }
-                    for survey in event.survey_ids
+                    for survey in surveys_sudo
                 })"
+      />
+      <div
+        t-if="surveys_sudo and availability_check and limit_check"
+        class="modal-body pb-0"
+      >
+        <p class="mb-0">Questions marked with * are required.</p>
+        <div
+          class="alert alert-danger d-none mt-3 mb-0 o_survey_error_summary"
+          role="alert"
+          tabindex="-1"
+        >
+          <div class="d-flex gap-3">
+            <i class="fa fa-exclamation-triangle fa-lg mt-1" aria-hidden="true" />
+            <div>
+              <h5 class="alert-heading h6 mb-1">
+                The registration could not be confirmed
+              </h5>
+              <p class="mb-2">Correct the answers marked below:</p>
+              <ul class="mb-0 ps-3" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </xpath>
+    <!-- Inserted before the t-if below is changed, or re-matching this
+             xpath afterwards would fail (attribute value no longer original). -->
+    <xpath expr="//div[@t-if='event.specific_question_ids']" position="after">
+      <div
+        t-if="surveys_sudo and availability_check and limit_check"
+        class="modal-body"
+        name="survey_question_div"
+        t-att-data-conditional-question-info="conditional_question_info"
       >
         <!-- Same heading as core shows above each attendee's own questions,
                      which is suppressed below when a survey is used. -->
@@ -31,11 +78,7 @@
                      than fetched via RPC, so it's available as soon as the
                      modal is in the DOM. -->
         <div class="o_survey_form_content w-100 row">
-          <t
-            t-set="sorted_surveys"
-            t-value="sorted(event.survey_ids, key=lambda s: (not s.default_survey, s.id))"
-          />
-          <t t-foreach="sorted_surveys" t-as="survey">
+          <t t-foreach="surveys_sudo" t-as="survey">
             <t t-foreach="survey.question_and_page_ids" t-as="question">
               <t t-call="event_registration_survey.registration_event_survey">
                 <t t-set="registration_index" t-value="counter" />
@@ -43,12 +86,7 @@
             </t>
           </t>
         </div>
-        <input
-          class="d-none"
-          type="text"
-          t-attf-name="#{counter}-event_id"
-          t-att-value="event.id"
-        />
+        <input type="hidden" t-attf-name="#{counter}-event_id" t-att-value="event.id" />
       </div>
     </xpath>
 
@@ -57,7 +95,7 @@
     <xpath expr="//div[@t-if='event.specific_question_ids']" position="attributes">
       <attribute
         name="t-if"
-      >event.specific_question_ids and not event.survey_ids</attribute>
+      >event.specific_question_ids and not event.sudo().survey_ids</attribute>
     </xpath>
     <xpath
       expr="//div[hasclass('o_wevent_registration_question_global')]"
@@ -65,7 +103,7 @@
     >
       <attribute
         name="t-if"
-      >availability_check and limit_check and event.general_question_ids and not event.survey_ids</attribute>
+      >availability_check and limit_check and event.general_question_ids and not event.sudo().survey_ids</attribute>
     </xpath>
   </template>
 </odoo>
