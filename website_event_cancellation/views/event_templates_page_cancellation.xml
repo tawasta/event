@@ -21,6 +21,13 @@
     <t t-set="additional_title">Manage your registration</t>
     <t t-call="website_event.layout">
       <div class="container my-5 o_wereg_confirmed">
+        <!-- The way back to the portal's events page, for the logged-in
+             attendee; a visitor with the emailed link has no portal page -->
+        <a
+          t-if="registration.partner_id == request.env.user.partner_id and not request.env.user._is_public()"
+          href="/my/events"
+          class="d-inline-block mb-4"
+        >Back to my events</a>
         <!-- The flag comes from the URL: a bookmark of a registration that is
              not cancelled must not claim that the cancellation was saved -->
         <t

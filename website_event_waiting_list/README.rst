@@ -11,6 +11,9 @@ are taken, further registrations join the waiting list instead of being
 rejected. When a seat opens up, the waiting attendees are emailed a link where
 they can confirm or cancel their registration.
 
+On the portal's events page (website_my_events) a registration on the waiting
+list is shown with the status *On the waiting list*.
+
 Configuration
 =============
 

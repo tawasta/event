@@ -1,35 +1,144 @@
 /** @odoo-module **/
 
+import {
+  parseDate,
+  parseDateTime,
+  serializeDate,
+  serializeDateTime,
+} from "@web/core/l10n/dates";
 import {patch} from "@web/core/utils/patch";
 import {registry} from "@web/core/registry";
 import {resizeTextArea} from "@web/core/utils/autoresize";
+import {rpc} from "@web/core/network/rpc";
 import {utils as uiUtils} from "@web/core/ui/ui_service";
 import {Interaction} from "@web/public/interaction";
 import {ModalRegistration} from "@website_event/interactions/modal_registration";
 
-function resetErrors(rootEl) {
-  rootEl.querySelectorAll(".o_survey_question_error").forEach((el) => {
-    el.replaceChildren();
-    el.classList.remove("slide_in");
-  });
-  rootEl
-    .querySelectorAll(".o_survey_error")
-    .forEach((el) => el.classList.add("d-none"));
-  rootEl.querySelectorAll(".o_survey_question_matrix th.bg-danger").forEach((row) => {
-    row.classList.remove("bg-danger");
-  });
+const FIELD_SELECTOR = "input:not([type='hidden']), textarea, select";
+
+function getEnabledFields(rootEl) {
+  return Array.from(rootEl.querySelectorAll(FIELD_SELECTOR)).filter(
+    (el) => !el.disabled
+  );
 }
 
-function showErrors(rootEl, errors) {
-  for (const [key, message] of Object.entries(errors || {})) {
-    const questionWrapperEl = rootEl.querySelector(`#${CSS.escape(key)}`);
-    const errorEl = questionWrapperEl?.querySelector(".o_survey_question_error");
-    if (errorEl) {
-      const span = document.createElement("span");
-      span.textContent = message;
-      errorEl.appendChild(span);
-      errorEl.classList.add("slide_in");
+function focusQuestion(questionWrapperEl) {
+  getEnabledFields(questionWrapperEl)[0]?.focus();
+}
+
+function resetErrors(formEl) {
+  formEl
+    .querySelectorAll(".o_survey_question_error")
+    .forEach((el) => el.replaceChildren());
+  formEl
+    .querySelectorAll(".o_survey_question_invalid")
+    .forEach((el) => el.classList.remove("o_survey_question_invalid"));
+  formEl.querySelectorAll("[aria-invalid='true']").forEach((el) => {
+    el.removeAttribute("aria-invalid");
+    el.removeAttribute("aria-describedby");
+    el.classList.remove("is-invalid");
+  });
+  const summaryEl = formEl.querySelector(".o_survey_error_summary");
+  summaryEl?.classList.add("d-none");
+  summaryEl?.querySelector("ul").replaceChildren();
+}
+
+/**
+ * The question title, preceded by the attendee's heading when the form has
+ * several attendees.
+ *
+ * @param {HTMLElement} questionWrapperEl
+ * @returns {String}
+ */
+function getQuestionLabel(questionWrapperEl) {
+  const title =
+    questionWrapperEl.querySelector(".o_survey_question_title")?.textContent.trim() ||
+    "";
+  const attendeeEl = questionWrapperEl.closest("[name='survey_question_div']");
+  const formEl = questionWrapperEl.closest("form");
+  if (formEl.querySelectorAll("[name='survey_question_div']").length < 2) {
+    return title;
+  }
+  const heading = attendeeEl.querySelector("h5").textContent.replace(/\s+/g, " ");
+  return `${heading.trim()}: ${title}`;
+}
+
+function addSummaryLink(summaryListEl, questionWrapperEl) {
+  const linkEl = document.createElement("a");
+  linkEl.href = `#${questionWrapperEl.id}`;
+  linkEl.className = "alert-link";
+  // The message is shown at the question: the summary only names it
+  linkEl.textContent = getQuestionLabel(questionWrapperEl);
+  linkEl.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    focusQuestion(questionWrapperEl);
+  });
+  const itemEl = document.createElement("li");
+  itemEl.appendChild(linkEl);
+  summaryListEl.appendChild(itemEl);
+}
+
+/**
+ * Mark the questions with errors and move the focus to the error summary,
+ * or to the question when there is no summary.
+ *
+ * @param {HTMLFormElement} formEl
+ * @param {Object} errors messages keyed by the id of the question element
+ */
+function showErrors(formEl, errors) {
+  const summaryEl = formEl.querySelector(".o_survey_error_summary");
+  const summaryListEl = summaryEl?.querySelector("ul");
+  // In the order of the form, not of the errors
+  const questionWrapperEls = Array.from(
+    formEl.querySelectorAll(".js_question-wrapper")
+  ).filter((el) => el.id in errors);
+  for (const questionWrapperEl of questionWrapperEls) {
+    const message = errors[questionWrapperEl.id];
+    const errorEl = questionWrapperEl.querySelector(".o_survey_question_error");
+    const iconEl = document.createElement("i");
+    iconEl.className = "fa fa-exclamation-circle me-1";
+    iconEl.setAttribute("aria-hidden", "true");
+    errorEl.replaceChildren(iconEl, document.createTextNode(message));
+    for (const fieldEl of getEnabledFields(questionWrapperEl)) {
+      fieldEl.setAttribute("aria-invalid", "true");
+      fieldEl.setAttribute("aria-describedby", errorEl.id);
+      if (fieldEl.classList.contains("form-control")) {
+        fieldEl.classList.add("is-invalid");
+      }
     }
+    questionWrapperEl.classList.add("o_survey_question_invalid");
+    if (summaryListEl) {
+      addSummaryLink(summaryListEl, questionWrapperEl);
+    }
+  }
+  if (summaryEl && questionWrapperEls.length) {
+    summaryEl.classList.remove("d-none");
+    summaryEl.focus();
+  } else if (questionWrapperEls.length) {
+    focusQuestion(questionWrapperEls[0]);
+  }
+}
+
+/**
+ * The value of a date or datetime answer in the server format, as survey
+ * sends it; an unreadable date is sent as typed, so that the server reports it.
+ *
+ * @param {HTMLInputElement} inputEl
+ * @returns {String}
+ */
+function serializeDateAnswer(inputEl) {
+  if (!inputEl.value) {
+    return "";
+  }
+  const [parse, serialize] =
+    inputEl.dataset.questionType === "date"
+      ? [parseDate, serializeDate]
+      : [parseDateTime, serializeDateTime];
+  try {
+    const date = parse(inputEl.value);
+    return date ? serialize(date) : "";
+  } catch {
+    return inputEl.value;
   }
 }
 
@@ -37,7 +146,8 @@ function collectFormValues(formEl) {
   const values = {};
   formEl.querySelectorAll("input, select, textarea").forEach((inputEl) => {
     const name = inputEl.getAttribute("name");
-    if (!name) {
+    // A hidden conditional question, or a closed comment, is not answered
+    if (!name || inputEl.disabled || inputEl.closest(".js_question-wrapper.d-none")) {
       return;
     }
     const type = inputEl.getAttribute("type");
@@ -52,6 +162,8 @@ function collectFormValues(formEl) {
       if (inputEl.checked) {
         values[name] = inputEl.value;
       }
+    } else if (["date", "datetime"].includes(inputEl.dataset.questionType)) {
+      values[name] = serializeDateAnswer(inputEl);
     } else {
       values[name] = inputEl.value;
     }
@@ -95,26 +207,19 @@ function isRequiredQuestionAnswered(questionWrapperEl) {
       const subQuestions = tableEl
         ? JSON.parse(tableEl.dataset.subQuestions || "[]")
         : [];
-      for (const subQuestionId of subQuestions) {
+      return subQuestions.every((subQuestionId) => {
         const rowName = `${counter}-${questionId}_${subQuestionId}-${surveyId}`;
-        const hasChecked =
+        return (
           questionWrapperEl.querySelector(
             `input[name="${CSS.escape(rowName)}"]:checked`
-          ) !== null;
-        if (!hasChecked) {
-          const rowHeaderEl = questionWrapperEl.querySelector(
-            `.o_survey_question_matrix tbody tr[id="${subQuestionId}"] > th`
-          );
-          rowHeaderEl?.classList.add("bg-danger");
-          return false;
-        }
-      }
-      return true;
+          ) !== null
+        );
+      });
     }
 
     case "char_box":
     case "text_box":
-      return hasNonEmptyValue("input[type='text'], input[type='email'], textarea");
+      return hasNonEmptyValue("input, textarea");
 
     case "numerical_box":
       return hasNonEmptyValue("input[type='number']");
@@ -126,68 +231,83 @@ function isRequiredQuestionAnswered(questionWrapperEl) {
     default:
       // Unsupported type - server renders a warning instead of real
       // inputs, so fall back to a generic "some input has a value" check.
-      if (!questionType) {
-        console.warn(
-          "event_registration_survey: question has no recognized " +
-            "data-question-type, see question_container's fallback " +
-            "warning for unsupported survey question types",
-          questionWrapperEl
-        );
-      }
-      return Array.from(questionWrapperEl.querySelectorAll("input, textarea, select"))
-        .filter((el) => !el.disabled)
-        .some((el) => {
-          const type = (el.getAttribute("type") || "").toLowerCase();
-          if (type === "radio" || type === "checkbox") {
-            return el.checked;
-          }
-          return String(el.value || "").trim() !== "";
-        });
+      return getEnabledFields(questionWrapperEl).some((el) => {
+        const type = (el.getAttribute("type") || "").toLowerCase();
+        if (type === "radio" || type === "checkbox") {
+          return el.checked;
+        }
+        return String(el.value || "").trim() !== "";
+      });
   }
+}
+
+function getRequiredErrors(formEl) {
+  const errors = {};
+  formEl.querySelectorAll('[data-required="True"]').forEach((questionWrapperEl) => {
+    if (!isRequiredQuestionAnswered(questionWrapperEl)) {
+      errors[questionWrapperEl.id] = questionWrapperEl.dataset.constrErrorMsg;
+    }
+  });
+  return errors;
 }
 
 patch(ModalRegistration.prototype, {
   /**
+   * Validate the survey answers in the browser and on the server, then
+   * submit the form again with the answers as one JSON field.
+   *
    * @param {SubmitEvent} ev
    */
   async onSubmit(ev) {
     const formEl = ev.currentTarget;
-    const surveyQuestionDivEl = formEl.querySelector('[name="survey_question_div"]');
-
-    if (!surveyQuestionDivEl) {
+    if (!formEl.querySelector('[name="survey_question_div"]')) {
       return super.onSubmit(ev);
     }
-
-    resetErrors(formEl);
-    const errors = {};
-
-    formEl.querySelectorAll('[data-required="True"]').forEach((questionWrapperEl) => {
-      if (!isRequiredQuestionAnswered(questionWrapperEl)) {
-        errors[questionWrapperEl.getAttribute("id")] =
-          questionWrapperEl.dataset.constrErrorMsg;
-      }
-    });
-
-    if (Object.keys(errors).length) {
-      ev.preventDefault();
-      // Core's legacy submit-form listener disables the button with a
-      // spinner regardless of preventDefault - stop it bubbling there so a
-      // rejected submission doesn't leave the button stuck disabled.
-      ev.stopPropagation();
-      showErrors(formEl, errors);
-      return;
-    }
-
-    const submitValues = collectFormValues(formEl);
-    if (Object.keys(submitValues).length) {
+    if (formEl.dataset.surveyValidated) {
+      delete formEl.dataset.surveyValidated;
+      formEl.querySelector("input[name='post-data']")?.remove();
       const input = document.createElement("input");
       input.type = "hidden";
       input.name = "post-data";
-      input.value = JSON.stringify(submitValues);
+      input.value = JSON.stringify(collectFormValues(formEl));
       formEl.appendChild(input);
+      // The form posts its fields too: the answers of hidden conditional
+      // questions must not be among them
+      formEl
+        .querySelectorAll(".js_question-wrapper.d-none")
+        .forEach((questionWrapperEl) =>
+          getEnabledFields(questionWrapperEl).forEach((el) => (el.disabled = true))
+        );
+      return super.onSubmit(ev);
     }
 
-    return super.onSubmit(ev);
+    ev.preventDefault();
+    // Core's submit listener disables the button with a spinner; it runs
+    // only for the validated submit below
+    ev.stopPropagation();
+    const buttonEl = formEl.querySelector("button[type='submit']");
+    if (buttonEl?.disabled) {
+      return;
+    }
+    resetErrors(formEl);
+    let errors = getRequiredErrors(formEl);
+    if (!Object.keys(errors).length) {
+      buttonEl.disabled = true;
+      const validateUrl = formEl
+        .getAttribute("action")
+        .replace(/\/registration\/confirm$/, "/registration/survey/validate");
+      try {
+        errors = await rpc(validateUrl, {values: collectFormValues(formEl)});
+      } finally {
+        buttonEl.disabled = false;
+      }
+    }
+    if (Object.keys(errors).length) {
+      showErrors(formEl, errors);
+      return;
+    }
+    formEl.dataset.surveyValidated = "1";
+    formEl.requestSubmit(buttonEl);
   },
 });
 
@@ -195,6 +315,7 @@ export class SurveyRegistrationQuestions extends Interaction {
   static selector = "#modal_attendees_registration [name='survey_question_div']";
   dynamicContent = {
     _root: {
+      "t-on-change": this.refresh,
       "t-on-click": this.onClick,
     },
   };
@@ -217,186 +338,114 @@ export class SurveyRegistrationQuestions extends Interaction {
 
   start() {
     this.el.querySelectorAll("textarea").forEach((el) => resizeTextArea(el));
-
-    // Both icons are always rendered server-side; core hides one via a CSS
-    // rule this embedded modal doesn't have as an ancestor, so it must be
-    // done in JS here too, once for every choice on load.
-    this.el.querySelectorAll(".o_survey_matrix_btn").forEach((matrixBtnEl) => {
-      const inputEl = matrixBtnEl.querySelector("input");
-      const isSelected = Boolean(inputEl?.checked);
-      this.updateMatrixIcons(matrixBtnEl, isSelected);
-      if (isSelected) {
-        matrixBtnEl.classList.add("o_survey_selected");
-      }
-    });
-
-    this.el.querySelectorAll(".o_survey_choice_btn").forEach((labelEl) => {
-      const inputEl = labelEl.querySelector(
-        "input[type='radio'], input[type='checkbox']"
-      );
-      if (!inputEl) {
-        return;
-      }
-      if (inputEl.type === "radio") {
-        this.updateRadioIcons(inputEl, inputEl.checked);
-      } else {
-        this.updateCheckboxIcons(inputEl, inputEl.checked);
-      }
-      if (inputEl.checked) {
-        labelEl.classList.add("o_survey_selected");
-      }
-    });
-
-    if (!uiUtils.isSmall()) {
-      const firstTextInputEl = this.el
-        .querySelector(".js_question-wrapper")
-        ?.querySelector("input[type='text'],input[type='number'],textarea");
-      if (
-        firstTextInputEl?.classList.contains("form-control") &&
-        !firstTextInputEl.classList.contains("o_survey_comment")
-      ) {
-        firstTextInputEl.focus();
-      }
+    this.refresh();
+    const modalEl = this.el.closest(".modal");
+    const isFirstAttendee =
+      modalEl?.querySelector("[name='survey_question_div']") === this.el;
+    if (isFirstAttendee && !uiUtils.isSmall()) {
+      // Bootstrap focuses the dialog itself once it is shown
+      this.addListener(modalEl, "shown.bs.modal", () => this.focusFirstField(), {
+        once: true,
+      });
     }
   }
 
-  onClick(ev) {
-    const matrixBtnEl = ev.target.closest(".o_survey_matrix_btn");
-    if (matrixBtnEl) {
-      this.onMatrixBtnClick(matrixBtnEl);
-      return;
-    }
-    const radioEl = ev.target.closest('input[type="radio"]');
-    if (radioEl) {
-      this.onRadioChoiceClick(radioEl);
-      return;
-    }
-    const checkboxEl = ev.target.closest('input[type="checkbox"]');
-    if (checkboxEl) {
-      this.onCheckboxChoiceClick(checkboxEl);
-    }
-  }
-
-  onCheckboxChoiceClick(checkboxEl) {
-    this.updateCheckboxIcons(checkboxEl, checkboxEl.checked);
-  }
-
-  updateCheckboxIcons(targetEl, isSelected) {
-    const labelEl = targetEl.closest("label");
-    // ".d-none" not the "hidden" property: FontAwesome's own display
-    // rule would otherwise win over a plain "hidden" on these <i> icons.
-    labelEl
-      ?.querySelectorAll("i.fa-check-square, i.fa-square-o")
-      .forEach((el) => el.classList.add("d-none"));
-    labelEl
-      ?.querySelector(isSelected ? "i.fa-check-square" : "i.fa-square-o")
-      ?.classList.remove("d-none");
-    labelEl?.classList.toggle("o_survey_selected", isSelected);
-  }
-
-  onRadioChoiceClick(targetEl) {
-    const nameValue = targetEl.getAttribute("name");
-    const radioGroup = this.el.querySelectorAll(
-      `input[type="radio"][name="${CSS.escape(nameValue)}"]`
+  focusFirstField() {
+    const questionWrapperEl = this.el.querySelector(
+      ".js_question-wrapper:not(.d-none)"
     );
-
-    if (targetEl.classList.contains("o_survey_form_choice_item_selected")) {
-      targetEl.checked = false;
-      targetEl.classList.remove("o_survey_form_choice_item_selected");
-      this.updateRadioIcons(targetEl, false);
-      targetEl.dispatchEvent(new Event("change"));
-      this.toggleRelatedQuestionVisibility(targetEl, "off");
-      return;
+    if (questionWrapperEl) {
+      focusQuestion(questionWrapperEl);
     }
-
-    radioGroup.forEach((radioEl) => {
-      this.updateRadioIcons(radioEl, false);
-      radioEl.classList.remove("o_survey_form_choice_item_selected");
-      if (radioEl !== targetEl) {
-        this.toggleRelatedQuestionVisibility(radioEl, "off");
-      }
-    });
-
-    targetEl.classList.add("o_survey_form_choice_item_selected");
-    this.updateRadioIcons(targetEl, true);
-    targetEl.dispatchEvent(new Event("change"));
-    this.toggleRelatedQuestionVisibility(targetEl, "on");
-  }
-
-  updateRadioIcons(targetEl, isSelected) {
-    const labelEl = targetEl.closest("label");
-    labelEl
-      ?.querySelectorAll("i.fa-check-circle, i.fa-times-circle, i.fa-circle-thin")
-      .forEach((el) => el.classList.add("d-none"));
-    labelEl
-      ?.querySelector(isSelected ? "i.fa-check-circle" : "i.fa-circle-thin")
-      ?.classList.remove("d-none");
-    labelEl?.classList.toggle("o_survey_selected", isSelected);
-  }
-
-  onMatrixBtnClick(targetEl) {
-    const inputEl = targetEl.querySelector("input");
-    if (!inputEl) {
-      return;
-    }
-
-    if (inputEl.type === "radio") {
-      this.el
-        .querySelectorAll(`input[type="radio"][name="${CSS.escape(inputEl.name)}"]`)
-        .forEach((radioEl) => {
-          this.updateMatrixIcons(radioEl.closest("td"), false);
-          radioEl.checked = false;
-        });
-    }
-
-    inputEl.checked = !inputEl.checked;
-    inputEl.dispatchEvent(new Event("change"));
-    this.updateMatrixIcons(targetEl, inputEl.checked);
-  }
-
-  updateMatrixIcons(targetEl, isSelected) {
-    targetEl
-      .querySelectorAll(
-        "i.fa-check-square, i.fa-check-circle, i.fa-square-o, i.fa-circle-thin"
-      )
-      .forEach((el) => el.classList.add("d-none"));
-    const selectors = isSelected
-      ? "i.fa-check-square, i.fa-check-circle"
-      : "i.fa-square-o, i.fa-circle-thin";
-    targetEl.querySelectorAll(selectors).forEach((el) => el.classList.remove("d-none"));
   }
 
   /**
-   * Show or hide the related questions of a simple choice answer that was
-   * selected with a radio button click.
+   * A second click on the selected choice clears it, as in survey.
    *
-   * @param {HTMLElement} targetEl radio button element
-   * @param {"on"|"off"} mode whether to show or hide the related question
+   * @param {MouseEvent} ev
    */
-  toggleRelatedQuestionVisibility(targetEl, mode) {
-    const selectedQuestionAnswerValue = targetEl.value;
-    const questionWrapperEl = targetEl.closest(".js_question-wrapper");
-    const relatedCounter = questionWrapperEl?.dataset.counter;
-    let relatedSurveyId = questionWrapperEl?.dataset.surveyId;
-
-    if (!relatedSurveyId) {
-      return;
+  onClick(ev) {
+    const inputEl = ev.target;
+    if (
+      inputEl.type === "radio" &&
+      inputEl.classList.contains("o_survey_form_choice_item") &&
+      inputEl.dataset.wasChecked === "true"
+    ) {
+      inputEl.checked = false;
+      this.refresh();
     }
-    relatedSurveyId = relatedSurveyId.toString();
+  }
 
-    const surveyInfo = this.conditionalQuestionInfo[relatedSurveyId];
-    const questionIdsToTrigger =
-      surveyInfo?.triggered_questions_by_answer[selectedQuestionAnswerValue];
-    if (!questionIdsToTrigger) {
-      return;
+  /**
+   * Show the state of the choices, the comment of the "other" choice and the
+   * conditional questions of the current answers.
+   */
+  refresh() {
+    for (const inputEl of this.el.querySelectorAll(".o_survey_form_choice_item")) {
+      inputEl
+        .closest(".o_survey_choice_btn, .o_survey_matrix_btn")
+        ?.classList.toggle("o_survey_selected", inputEl.checked);
+      if (inputEl.type === "radio") {
+        inputEl.dataset.wasChecked = String(inputEl.checked);
+      }
     }
+    for (const otherEl of this.el.querySelectorAll(".o_survey_js_form_other_comment")) {
+      const commentEl = otherEl
+        .closest(".o_survey_form_choice")
+        .querySelector(".o_survey_other_comment");
+      commentEl.classList.toggle("d-none", !otherEl.checked);
+      commentEl.querySelector("textarea").disabled = !otherEl.checked;
+    }
+    this.updateConditionalQuestions();
+  }
 
-    for (const questionIdToTrigger of questionIdsToTrigger) {
-      const toggledId = `${relatedCounter}-${questionIdToTrigger}-${relatedSurveyId}`;
-      const relatedQuestionWrapperEl = this.el.querySelector(
-        `#${CSS.escape(toggledId)}`
-      );
-      relatedQuestionWrapperEl?.classList.toggle("d-none", mode !== "on");
+  /**
+   * The ids of the questions triggered by the choices selected in the shown
+   * questions.
+   *
+   * @returns {Set<String>}
+   */
+  getTriggeredQuestionKeys() {
+    const keys = new Set();
+    const checkedEls = this.el.querySelectorAll(
+      ".o_survey_form_choice .o_survey_form_choice_item:checked"
+    );
+    for (const inputEl of checkedEls) {
+      const questionWrapperEl = inputEl.closest(".js_question-wrapper");
+      if (questionWrapperEl.classList.contains("d-none")) {
+        continue;
+      }
+      const {counter, surveyId} = questionWrapperEl.dataset;
+      const questionIds =
+        this.conditionalQuestionInfo[surveyId]?.triggered_questions_by_answer[
+          inputEl.value
+        ] || [];
+      for (const questionId of questionIds) {
+        keys.add(`${counter}-${questionId}-${surveyId}`);
+      }
+    }
+    return keys;
+  }
+
+  updateConditionalQuestions() {
+    const questionWrapperEls = this.el.querySelectorAll(
+      ".js_question-wrapper[data-conditional]"
+    );
+    // Hiding a question hides the questions its answers triggered: repeat
+    // until nothing changes
+    for (let pass = 0; pass <= questionWrapperEls.length; pass++) {
+      const triggeredKeys = this.getTriggeredQuestionKeys();
+      let changed = false;
+      for (const questionWrapperEl of questionWrapperEls) {
+        const hide = !triggeredKeys.has(questionWrapperEl.id);
+        if (questionWrapperEl.classList.contains("d-none") !== hide) {
+          questionWrapperEl.classList.toggle("d-none", hide);
+          changed = true;
+        }
+      }
+      if (!changed) {
+        return;
+      }
     }
   }
 }

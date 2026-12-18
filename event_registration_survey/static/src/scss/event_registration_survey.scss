@@ -4,7 +4,10 @@
   cursor: pointer;
   background-color: rgba($primary, 0.1);
   box-shadow: $primary 0px 0px 0px 1px;
-  transition: background-color 0.3s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 0.3s ease;
+  }
 
   &.o_survey_selected {
     box-shadow: $primary 0px 0px 0px 2px;
@@ -15,23 +18,50 @@
   }
 }
 
+// Same red as the invalid text fields of the question above
+.o_survey_form_content .o_survey_question_invalid .o_survey_choice_btn {
+  background-color: rgba($danger, 0.05);
+  box-shadow: $danger 0px 0px 0px 1px;
+}
+
+// The choice inputs are visually hidden: the choice shows its state with an
+// icon and the keyboard focus of its input with an outline
+.o_survey_form_content :is(.o_survey_choice_btn, .o_survey_matrix_btn) {
+  &:not(.o_survey_selected) :is(.fa-check-circle, .fa-check-square) {
+    display: none;
+  }
+
+  &.o_survey_selected :is(.fa-circle-thin, .fa-square-o) {
+    display: none;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
 .o_survey_form_content .o_survey_question_matrix {
-  th {
+  th,
+  thead td {
     background-color: $primary;
   }
 
-  td {
+  tbody td {
     min-width: 100px;
     background-color: rgba($primary, 0.2);
 
     &:hover {
       background-color: rgba($primary, 0.5);
+    }
+
+    label {
       cursor: pointer;
     }
   }
 
   thead {
-    th:first-child {
+    td:first-child {
       border-top-left-radius: 0.25rem;
     }
     th:last-child {

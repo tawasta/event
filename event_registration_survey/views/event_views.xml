@@ -28,7 +28,11 @@
     <field name="priority" eval="99" />
     <field name="inherit_id" ref="website_event.event_type_view_form" />
     <field name="arch" type="xml">
-      <field name="question_ids" position="replace">
+      <!-- The questions of core are used when no survey is -->
+      <field name="question_ids" position="attributes">
+        <attribute name="invisible">survey_ids</attribute>
+      </field>
+      <field name="question_ids" position="after">
         <field
           name="survey_ids"
           nolabel="1"
@@ -51,7 +55,11 @@
     <field name="priority" eval="99" />
     <field name="inherit_id" ref="event.view_event_form" />
     <field name="arch" type="xml">
-      <xpath expr="//field[@name='question_ids']" position="replace">
+      <!-- The questions of core are used when no survey is -->
+      <xpath expr="//field[@name='question_ids']" position="attributes">
+        <attribute name="invisible">survey_ids</attribute>
+      </xpath>
+      <xpath expr="//field[@name='question_ids']" position="after">
         <field
           name="survey_ids"
           nolabel="1"
@@ -103,8 +111,10 @@
     <field name="priority" eval="99" />
     <field name="inherit_id" ref="event.view_event_registration_form" />
     <field name="arch" type="xml">
-      <field name="registration_answer_ids" position="replace">
-        <field name="survey_answer_ids" />
+      <!-- Users without survey rights, such as the registration desk, cannot
+           read the answer sheets -->
+      <field name="registration_answer_ids" position="after">
+        <field name="survey_answer_ids" groups="survey.group_survey_user" />
       </field>
     </field>
   </record>

@@ -129,6 +129,11 @@ msgid "Attendee Information"
 msgstr "Osallistujan tiedot"
 
 #. module: website_event_cancellation
+#: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration
+msgid "Back to my events"
+msgstr "Takaisin omiin tapahtumiin"
+
+#. module: website_event_cancellation
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.view_event_form_cancel
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.view_event_type_form_cancel
 msgid "before the event starts"
@@ -140,12 +145,23 @@ msgid "Can't make it?"
 msgstr "Etkö pääse paikalle?"
 
 #. module: website_event_cancellation
+#: model_terms:ir.ui.view,arch_db:website_event_cancellation.portal_my_events_row_cancellation
+msgid "Cancel by:"
+msgstr "Peruuta viimeistään:"
+
+#. module: website_event_cancellation
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration
+#: model_terms:ir.ui.view,arch_db:website_event_cancellation.portal_my_events_row_cancellation
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.view_email_template_reminder_with_cancel
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.view_email_template_subscription_with_cancel
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.view_event_form_cancel
 msgid "Cancel registration"
 msgstr "Peruuta ilmoittautuminen"
+
+#. module: website_event_cancellation
+#: model_terms:ir.ui.view,arch_db:website_event_cancellation.portal_my_events_row_cancellation
+msgid "Cancellation period ended:"
+msgstr "Peruutusaika päättyi:"
 
 #. module: website_event_cancellation
 #: model:ir.model.fields,field_description:website_event_cancellation.field_event_registration__cancel_before_date
@@ -187,6 +203,11 @@ msgstr "Sulje"
 #: model:ir.model.fields.selection,name:website_event_cancellation.selection__event_type__cancel_interval_unit__days
 msgid "Days"
 msgstr "Päivää"
+
+#. module: website_event_cancellation
+#: model:ir.model.constraint,message:website_event_cancellation.constraint_event_registration_access_token_uniq
+msgid "Each registration must have its own security token."
+msgstr "Jokaisella ilmoittautumisella on oltava oma suojaustunniste."
 
 #. module: website_event_cancellation
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration
@@ -296,6 +317,7 @@ msgstr "Sähköposti:"
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration
 msgid "Manage your registration"
 msgstr "Ilmoittautumisen hallinta"
+
 
 #. module: website_event_cancellation
 #: model_terms:ir.ui.view,arch_db:website_event_cancellation.cancel_registration

@@ -20,11 +20,11 @@
 # 1. Standard library imports:
 import json
 import logging
-from datetime import datetime, timedelta
 
 # 2. Known third party imports:
 # 3. Odoo imports (openerp):
 from odoo import http
+from odoo.exceptions import UserError
 from odoo.http import request
 
 # 4. Imports from Odoo modules:
@@ -54,9 +54,13 @@ class EventRegistrationSurvey(WebsiteEventSaleController):
         post_data_raw = post.pop("post-data", None)
         if post_data_raw:
             try:
-                post.update(json.loads(post_data_raw))
+                post_data = json.loads(post_data_raw)
             except json.JSONDecodeError:
-                _logger.error("Failed to parse 'post-data' as JSON")
+                post_data = None
+            if isinstance(post_data, dict):
+                post.update(post_data)
+            else:
+                _logger.error("Failed to parse 'post-data' as a JSON object")
         return post
 
     @http.route()
@@ -71,11 +75,44 @@ class EventRegistrationSurvey(WebsiteEventSaleController):
         :param post: values posted by the registration form
         """
         post = self._merge_survey_post_data(post)
-        if event.survey_ids:
-            request.event_registration_survey_form_details = self._sort_form_details(
-                post
+        if event.sudo().survey_ids:
+            form_details = self._sort_form_details(post)
+            # The browser check can be bypassed, so the answers are validated
+            # again before any registration is created
+            errors = request.env["event.registration"]._get_survey_answer_errors(
+                event, form_details
             )
+            if errors:
+                raise UserError(
+                    request.env._(
+                        "Check the answers of the registration form and try again."
+                    )
+                )
+            request.event_registration_survey_form_details = form_details
         return super().registration_confirm(event, **post)
+
+    @http.route(
+        '/event/<model("event.event"):event>/registration/survey/validate',
+        type="jsonrpc",
+        auth="public",
+        website=True,
+    )
+    def registration_survey_validate(self, event, values):
+        """Validate the survey answers of the registration form.
+
+        Called by the form before it is submitted, so that the errors are
+        shown in the form with the values the visitor entered.
+
+        :param event.event event: event the registration is for
+        :param dict values: the answers of the form, keyed by field name
+        :return: error messages keyed by the id of the question element
+        :rtype: dict
+        """
+        if not isinstance(values, dict):
+            return {}
+        return request.env["event.registration"]._get_survey_answer_errors(
+            event, self._sort_form_details(values)
+        )
 
     def _process_attendees_form(self, event, form_details):
         """Route to the survey-aware parser for events using a survey.
@@ -89,7 +126,7 @@ class EventRegistrationSurvey(WebsiteEventSaleController):
         :return: list of dicts, one per attendee registration
         :rtype: list
         """
-        if event.survey_ids:
+        if event.sudo().survey_ids:
             sorted_details = getattr(
                 request, "event_registration_survey_form_details", None
             ) or self._sort_form_details(form_details)
@@ -110,63 +147,42 @@ class EventRegistrationSurvey(WebsiteEventSaleController):
         )
         form_details = getattr(request, "event_registration_survey_form_details", None)
         if form_details:
-            delay_time = timedelta(minutes=1)
-            start_time = datetime.now() + delay_time
-            for reg, form_detail in zip(  # noqa: B905
-                attendees_sudo, form_details.values()
+            for reg, form_detail in zip(
+                attendees_sudo, form_details.values(), strict=True
             ):
-                reg.with_delay(eta=start_time).process_survey(reg.id, form_detail)
+                reg.with_delay(eta=60).process_survey(reg.id, form_detail)
         return attendees_sudo
 
-    # flake8: noqa: C901
     def _process_attendees_form_survey(self, event, form_details):
         """Build the registration values from the sorted survey answers.
+
+        The ticket and slot of each attendee go through core, so that a ticket
+        of another event, or one that is not on sale, is refused as in core.
 
         :param event.event event: event the registration is for
         :param dict form_details: return value of :meth:`_sort_form_details`
         :return: list of dicts, one per attendee registration
         :rtype: list
         """
+        core_registrations = self._process_attendees_tickets(event, form_details)
+
         registrations = {}
-        question_ids = set()
-
-        # Fetch all questions in a single query.
-        for registration_info in form_details.values():
-            for survey_counter, survey_info in registration_info.items():  # noqa: B007
-                if isinstance(survey_info, dict):
-                    question_ids.update(
-                        int(key) for key in survey_info.keys() if key.isdigit()
-                    )
-        questions = {
-            q.id: q for q in request.env["survey.question"].sudo().browse(question_ids)
-        }
-
-        for registration_counter, registration_info in form_details.items():
-            registrations[registration_counter] = {}
-
-            event_ticket_id = int(registration_info.get("event_ticket_id", False))
-            if event_ticket_id == 0:
-                event_ticket_id = False
-            registrations[registration_counter]["event_ticket_id"] = event_ticket_id
-
-            # Multi-slot events require the slot, which core posts as
-            # "{counter}-event_slot_id" next to the ticket.
-            event_slot_id = int(registration_info.get("event_slot_id") or 0)
-            if event_slot_id:
-                registrations[registration_counter]["event_slot_id"] = event_slot_id
+        # Only the questions of the surveys of this event, under the key of
+        # their own survey, are read: those are the validated answers
+        surveys = event.sudo().survey_ids
+        for (registration_counter, registration_info), core_registration in zip(
+            form_details.items(), core_registrations, strict=True
+        ):
+            registrations[registration_counter] = core_registration
 
             partner_values = {}
-            for survey_info in registration_info.values():
-                # "event_ticket_id"/"event_id" sit next to the survey-counter
-                # keyed dicts at this level; only the latter hold answers.
+            for survey in surveys:
+                survey_info = registration_info.get(str(survey.id))
                 if not isinstance(survey_info, dict):
                     continue
-
-                for key, value in survey_info.items():
-                    if not key.isdigit():
-                        continue
-                    current_question = questions.get(int(key))
-                    if not current_question:
+                for current_question in survey.question_ids:
+                    value = survey_info.get(str(current_question.id))
+                    if not isinstance(value, str):
                         continue
                     if current_question.save_as_firstname:
                         partner_values["firstname"] = value
@@ -189,6 +205,27 @@ class EventRegistrationSurvey(WebsiteEventSaleController):
         )
 
         return list(registrations.values())
+
+    def _process_attendees_tickets(self, event, form_details):
+        """Check the ticket and slot of each attendee as core does.
+
+        :param event.event event: event the registration is for
+        :param dict form_details: return value of :meth:`_sort_form_details`
+        :return: list of dicts with the ticket and slot, one per attendee, in
+            the order of ``form_details``
+        :rtype: list
+        :raises UserError: if a ticket is not on sale for the event
+        """
+        core_details = {}
+        for registration_counter, registration_info in form_details.items():
+            core_details[f"{registration_counter}-event_ticket_id"] = (
+                registration_info.get("event_ticket_id") or "0"
+            )
+            if registration_info.get("event_slot_id"):
+                core_details[f"{registration_counter}-event_slot_id"] = (
+                    registration_info["event_slot_id"]
+                )
+        return super()._process_attendees_form(event, core_details)
 
     def _sort_form_details(self, form_details):
         """Organize data posted from the attendee details form in a nested dictionary.
