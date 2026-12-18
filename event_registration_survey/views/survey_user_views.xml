@@ -76,7 +76,6 @@
         <field name="registration_id" />
       </field>
       <field name="question_id" position="after">
-        <field name="string_answer" />
         <field name="matrix_row_id" />
       </field>
       <!-- Hide fields -->

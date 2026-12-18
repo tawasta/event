@@ -51,11 +51,6 @@ msgid "This question cannot be answered in the registration form."
 msgstr "Tähän kysymykseen ei voi vastata ilmoittautumislomakkeella."
 
 #. module: event_registration_survey
-#: model:ir.model.fields,field_description:event_registration_survey.field_survey_user_input_line__string_answer
-msgid "Answer"
-msgstr "Vastaus"
-
-#. module: event_registration_survey
 #: model:ir.actions.act_window,name:event_registration_survey.survey_response_line_action_pivot
 msgid "Answer Analysis"
 msgstr "Vastausanalyysi"
