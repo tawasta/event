@@ -1,0 +1,209 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* website_my_events
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 12:00+0000\n"
+"PO-Revision-Date: 2026-12-17 12:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "All"
+msgstr "Kaikki"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Attended"
+msgstr "Osallistunut"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_row
+msgid "Booker:"
+msgstr "Varaaja:"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_empty
+msgid "Browse events"
+msgstr "Selaa tapahtumia"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Cancelled"
+msgstr "Peruttu"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Confirmed"
+msgstr "Vahvistettu"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Ended"
+msgstr "Päättynyt"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Event"
+msgstr "Tapahtuma"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Event Status"
+msgstr "Tapahtuman tila"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Event date"
+msgstr "Päivämäärä"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_home_event
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_home_menu_events
+msgid "Events"
+msgstr "Tapahtumat"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "No Ticket"
+msgstr "Ei lippua"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_empty
+msgid "No registrations match your search"
+msgstr "Hakuasi vastaavia ilmoittautumisia ei löytynyt"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "None"
+msgstr "Ei mitään"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Ongoing"
+msgstr "Käynnissä"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events
+msgid "Pages"
+msgstr "Sivut"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Past"
+msgstr "Menneet"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_row
+msgid "Registration time:"
+msgstr "Ilmoittautumisaika:"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Search in All"
+msgstr "Hae kaikista"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Search in Event"
+msgstr "Hae tapahtumista"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Search in Event Status"
+msgstr "Hae tapahtuman tilasta"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Search in Status"
+msgstr "Hae ilmoittautumisen tilasta"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Search in Ticket"
+msgstr "Hae lipuista"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_empty
+msgid "Show all registrations"
+msgstr "Näytä kaikki ilmoittautumiset"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Status"
+msgstr "Tila"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Ticket"
+msgstr "Lippu"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_row
+msgid "Ticket:"
+msgstr "Lippu:"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_empty
+msgid "Try other words or another filter."
+msgstr "Kokeile muita hakusanoja tai toista suodatinta."
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Upcoming"
+msgstr "Tulossa"
+
+#. module: website_my_events
+#. odoo-python
+#: code:addons/website_my_events/controllers/portal.py:0
+msgid "Upcoming and ongoing"
+msgstr "Ajankohtaiset"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_home_event
+msgid "View your upcoming and past events"
+msgstr "Katso tulevat ja menneet tapahtumasi"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_empty
+msgid "When you register for an event, it is shown here."
+msgstr "Kun ilmoittaudut tapahtumaan, se näkyy täällä."
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events_empty
+msgid "You have no registrations yet"
+msgstr "Sinulla ei ole vielä ilmoittautumisia"
+
+#. module: website_my_events
+#: model_terms:ir.ui.view,arch_db:website_my_events.portal_my_events
+msgid "Your registrations"
+msgstr "Ilmoittautumisesi"

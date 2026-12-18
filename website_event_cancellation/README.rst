@@ -26,7 +26,18 @@ the registration emails.
 
 * The page title is *Manage your registration*. When the confirmation dialog
   opens, the keyboard focus moves to the *Keep registration* button.
+* For a logged-in attendee whose registration it is, the page starts with a
+  *Back to my events* link to the portal's events page.
+* On the portal's events page (website_my_events) each registration shows
+  the last moment to cancel, or that the cancellation period has ended, and
+  while cancelling is allowed a *Cancel registration* button that opens the
+  registration's management page, where the cancellation is confirmed.
 
+* Every registration has its own secret link. When the module is installed
+  or updated, registrations without a token, or sharing one with another
+  registration, get a new one, so one link can never open the registration
+  of another attendee. The old emailed link of such a registration stops
+  working.
 * Cancelling is done with a protected POST request. The rules (cancelling
   allowed, deadline, registration state) are checked on the server and not
   only on the page.

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- The portal's events page: the cancellation itself is done on the
+       registration's manage page, where the rules and the dialog are -->
+  <template
+    id="portal_my_events_row_cancellation"
+    inherit_id="website_my_events.portal_my_events_row"
+    name="My events: cancellation"
+  >
+    <xpath expr="//dl[hasclass('o_my_events_details')]" position="inside">
+      <div
+        t-if="event.has_cancel and registration.cancel_before_date and registration.state in ('draft', 'open')"
+      >
+        <dt
+          t-if="registration.able_to_cancel"
+          class="d-inline fw-normal"
+        >Cancel by:</dt>
+        <dt t-else="" class="d-inline fw-normal">Cancellation period ended:</dt>
+        <dd
+          class="d-inline mb-0"
+          t-out="registration.cancel_before_date"
+          t-options="datetime_options"
+        />
+      </div>
+    </xpath>
+    <xpath expr="//div[hasclass('o_my_events_actions')]" position="inside">
+      <a
+        t-if="registration.able_to_cancel"
+        t-att-href="registration.manage_url"
+        class="btn btn-outline-primary btn-sm"
+      >
+        Cancel registration
+        <!-- Tells the links of the rows apart for a screen reader -->
+        <span class="visually-hidden" t-out="event.name" />
+      </a>
+    </xpath>
+  </template>
+</odoo>

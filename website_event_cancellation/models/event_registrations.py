@@ -38,6 +38,11 @@ class EventRegistration(models.Model):
         default=lambda self: str(uuid.uuid4()),
     )
     manage_url = fields.Char("Public link", compute="_compute_manage_url")
+
+    _access_token_uniq = models.Constraint(
+        "UNIQUE(access_token)",
+        "Each registration must have its own security token.",
+    )
     cancel_before_date = fields.Datetime(
         "Cancel registration before date",
         compute="_compute_cancel_before_date",
@@ -47,6 +52,29 @@ class EventRegistration(models.Model):
     able_to_cancel = fields.Boolean(
         "Able to cancel registration", compute="_compute_able_to_cancel"
     )
+
+    def _add_sql_constraints(self):
+        """Give every registration its own token before the token is unique.
+
+        The ORM fills a new column with one default evaluated once, and copied
+        registrations of older versions kept the token of their original, so
+        one link could open the registration of another attendee. A shared
+        token is replaced on every row that has it: each of them was sent out.
+        """
+        self.env.cr.execute(
+            """
+            UPDATE event_registration
+               SET access_token = gen_random_uuid()::text
+             WHERE access_token IS NULL
+                OR access_token IN (
+                    SELECT access_token
+                      FROM event_registration
+                     GROUP BY access_token
+                    HAVING count(*) > 1
+                )
+            """
+        )
+        return super()._add_sql_constraints()
 
     @api.depends("event_id", "access_token")
     def _compute_manage_url(self):

@@ -262,6 +262,12 @@ msgstr "Ei nyt"
 
 #. module: website_event_waiting_list
 #. odoo-python
+#: code:addons/website_event_waiting_list/controllers/portal.py:0
+msgid "On the waiting list"
+msgstr "Jonotuslistalla"
+
+#. module: website_event_waiting_list
+#. odoo-python
 #: code:addons/website_event_waiting_list/models/event_event.py:0
 msgid "Only one seat can be ordered for the waiting list."
 msgstr "Jonotuslistalle voi tilata vain yhden paikan."
