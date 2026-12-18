@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <template
-        id="portal_my_home_menu_events"
-        name="Portal layout : Event menu entries"
-        inherit_id="portal.portal_breadcrumbs"
-        priority="35"
-    >
-        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
-            <li
-                t-if="page_name == 'Events'"
-                class="breadcrumb-item active"
-                aria-current="page"
-            >Events</li>
-        </xpath>
-    </template>
+  <template
+    id="portal_my_home_menu_events"
+    name="Portal layout : Event menu entries"
+    inherit_id="portal.portal_breadcrumbs"
+    priority="35"
+  >
+    <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+      <li
+        t-if="page_name == 'Events'"
+        class="breadcrumb-item active"
+        aria-current="page"
+      >Events</li>
+    </xpath>
+  </template>
 </odoo>

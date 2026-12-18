@@ -1,163 +1,151 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <template id="portal_my_events" name="My events">
-        <t t-call="portal.portal_layout">
-            <t t-set="additional_title">Events</t>
-            <t t-set="breadcrumbs_searchbar" t-value="True" />
-            <t t-call="portal.portal_searchbar">
-                <t t-set="title">Events</t>
-            </t>
-            <!-- The search bar shows the breadcrumbs in place of a heading -->
-            <h1 class="visually-hidden">Events</h1>
+  <template id="portal_my_events" name="My events">
+    <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Events</t>
+      <t t-set="breadcrumbs_searchbar" t-value="True" />
+      <t t-call="portal.portal_searchbar">
+        <t t-set="title">Events</t>
+      </t>
+      <!-- The search bar shows the breadcrumbs in place of a heading -->
+      <h1 class="visually-hidden">Events</h1>
 
-            <div class="portal_my_events">
-                <t t-if="not registrations">
-                    <t t-call="website_my_events.portal_my_events_empty" />
-                </t>
-
-                <t t-foreach="registration_groups" t-as="group">
-                    <h2 t-if="group['label']" class="h5 mt-4 mb-2">
-                        <span t-out="group['label']" />
-                        <span
-                            class="text-body-secondary fw-normal"
-                            t-out="'(%s)' % len(group['registrations'])"
-                        />
-                    </h2>
-                    <!-- Keeps the heading levels whole for the rows' h3 -->
-                    <h2
-                        t-else=""
-                        class="visually-hidden"
-                    >Your registrations</h2>
-                    <ul class="list-group mb-4">
-                        <t t-foreach="group['registrations']" t-as="registration">
-                            <t t-call="website_my_events.portal_my_events_row" />
-                        </t>
-                    </ul>
-                </t>
-
-                <nav
-                    t-if="pager['page_count'] > 1"
-                    aria-label="Pages"
-                    class="o_portal_pager d-flex justify-content-center"
-                >
-                    <t t-call="portal.pager" />
-                </nav>
-            </div>
+      <div class="portal_my_events">
+        <t t-if="not registrations">
+          <t t-call="website_my_events.portal_my_events_empty" />
         </t>
-    </template>
 
-    <template id="portal_my_events_empty" name="My events: empty">
-        <div class="border rounded p-4 p-md-5 text-center">
-            <t t-if="has_any_registration">
-                <p class="fw-semibold mb-1">No registrations match your search</p>
-                <p class="text-body-secondary">Try other words or another filter.</p>
-                <a href="/my/events" class="btn btn-secondary">Show all registrations</a>
+        <t t-foreach="registration_groups" t-as="group">
+          <h2 t-if="group['label']" class="h5 mt-4 mb-2">
+            <span t-out="group['label']" />
+            <span
+              class="text-body-secondary fw-normal"
+              t-out="'(%s)' % len(group['registrations'])"
+            />
+          </h2>
+          <!-- Keeps the heading levels whole for the rows' h3 -->
+          <h2 t-else="" class="visually-hidden">Your registrations</h2>
+          <ul class="list-group mb-4">
+            <t t-foreach="group['registrations']" t-as="registration">
+              <t t-call="website_my_events.portal_my_events_row" />
             </t>
-            <t t-else="">
-                <p class="fw-semibold mb-1">You have no registrations yet</p>
-                <p
-                    class="text-body-secondary"
-                >When you register for an event, it is shown here.</p>
-                <a href="/event" class="btn btn-primary">Browse events</a>
-            </t>
-        </div>
-    </template>
+          </ul>
+        </t>
 
-    <!-- Other modules add to a row through o_my_events_details (label and
-         value pairs) and o_my_events_actions (status and buttons) -->
-    <template id="portal_my_events_row" name="My events: registration">
-        <t t-set="event" t-value="registration.event_id" />
-        <t t-set="status" t-value="event_status[registration.id]" />
-        <t
-            t-set="datetime_options"
-            t-value="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'short'}"
-        />
-        <t
-            t-set="booker"
-            t-value="registration.visitor_id.partner_id - request.env.user.partner_id"
-        />
-        <li
-            class="o_my_events_registration list-group-item d-flex flex-column flex-md-row gap-3 p-3"
+        <nav
+          t-if="pager['page_count'] > 1"
+          aria-label="Pages"
+          class="o_portal_pager d-flex justify-content-center"
         >
-            <div class="d-flex gap-3 flex-grow-1">
-                <div class="o_wevent_event_date flex-shrink-0" aria-hidden="true">
-                    <span
-                        class="o_wevent_event_month"
-                        t-out="registration.event_begin_date"
-                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'LLL'}"
-                    />
-                    <span
-                        class="o_wevent_event_day"
-                        t-out="registration.event_begin_date"
-                        t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'dd'}"
-                    />
-                </div>
-                <div class="flex-grow-1 text-break">
-                    <h3 class="h6 mb-1">
-                        <a
-                            t-if="event.website_published"
-                            t-att-href="event.website_url"
-                            class="text-decoration-none"
-                            t-out="event.name"
-                        />
-                        <t t-else="" t-out="event.name" />
-                    </h3>
-                    <p class="small mb-1">
-                        <i class="fa fa-fw fa-clock-o me-1" aria-hidden="true" />
-                        <span
-                            t-out="registration.event_begin_date"
-                            t-options="datetime_options"
-                        />
-                        <span aria-hidden="true">–</span>
-                        <span
-                            t-out="registration.event_end_date"
-                            t-options="dict(datetime_options, time_only=same_day[registration.id])"
-                        />
-                        <t t-if="status != 'upcoming'">
-                            <span aria-hidden="true">·</span>
-                            <span
-                                class="fw-semibold"
-                                t-out="event_status_labels[status]"
-                            />
-                        </t>
-                    </p>
-                    <p t-if="event.address_inline" class="small mb-1">
-                        <i class="fa fa-fw fa-map-marker me-1" aria-hidden="true" />
-                        <span t-out="event.address_inline" />
-                    </p>
-                    <dl
-                        class="o_my_events_details small text-body-secondary d-flex flex-wrap column-gap-3 row-gap-1 mb-0"
-                    >
-                        <div t-if="registration.event_ticket_id">
-                            <dt class="d-inline fw-normal">Ticket:</dt>
-                            <dd
-                                class="d-inline mb-0"
-                                t-out="registration.event_ticket_id.name"
-                            />
-                        </div>
-                        <div>
-                            <dt class="d-inline fw-normal">Registration time:</dt>
-                            <dd
-                                class="d-inline mb-0"
-                                t-out="registration.create_date"
-                                t-options="datetime_options"
-                            />
-                        </div>
-                        <div t-if="booker">
-                            <dt class="d-inline fw-normal">Booker:</dt>
-                            <dd class="d-inline mb-0" t-out="booker.name" />
-                        </div>
-                    </dl>
-                </div>
+          <t t-call="portal.pager" />
+        </nav>
+      </div>
+    </t>
+  </template>
+
+  <template id="portal_my_events_empty" name="My events: empty">
+    <div class="border rounded p-4 p-md-5 text-center">
+      <t t-if="has_any_registration">
+        <p class="fw-semibold mb-1">No registrations match your search</p>
+        <p class="text-body-secondary">Try other words or another filter.</p>
+        <a href="/my/events" class="btn btn-secondary">Show all registrations</a>
+      </t>
+      <t t-else="">
+        <p class="fw-semibold mb-1">You have no registrations yet</p>
+        <p
+          class="text-body-secondary"
+        >When you register for an event, it is shown here.</p>
+        <a href="/event" class="btn btn-primary">Browse events</a>
+      </t>
+    </div>
+  </template>
+
+  <!-- Other modules add to a row through o_my_events_details (label and
+         value pairs) and o_my_events_actions (status and buttons) -->
+  <template id="portal_my_events_row" name="My events: registration">
+    <t t-set="event" t-value="registration.event_id" />
+    <t t-set="status" t-value="event_status[registration.id]" />
+    <t
+      t-set="datetime_options"
+      t-value="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'short'}"
+    />
+    <t
+      t-set="booker"
+      t-value="registration.visitor_id.partner_id - request.env.user.partner_id"
+    />
+    <li
+      class="o_my_events_registration list-group-item d-flex flex-column flex-md-row gap-3 p-3"
+    >
+      <div class="d-flex gap-3 flex-grow-1">
+        <div class="o_wevent_event_date flex-shrink-0" aria-hidden="true">
+          <span
+            class="o_wevent_event_month"
+            t-out="registration.event_begin_date"
+            t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'LLL'}"
+          />
+          <span
+            class="o_wevent_event_day"
+            t-out="registration.event_begin_date"
+            t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'dd'}"
+          />
+        </div>
+        <div class="flex-grow-1 text-break">
+          <h3 class="h6 mb-1">
+            <a
+              t-if="event.website_published"
+              t-att-href="event.website_url"
+              class="text-decoration-none"
+              t-out="event.name"
+            />
+            <t t-else="" t-out="event.name" />
+          </h3>
+          <p class="small mb-1">
+            <i class="fa fa-fw fa-clock-o me-1" aria-hidden="true" />
+            <span t-out="registration.event_begin_date" t-options="datetime_options" />
+            <span aria-hidden="true">–</span>
+            <span
+              t-out="registration.event_end_date"
+              t-options="dict(datetime_options, time_only=same_day[registration.id])"
+            />
+            <t t-if="status != 'upcoming'">
+              <span aria-hidden="true">·</span>
+              <span class="fw-semibold" t-out="event_status_labels[status]" />
+            </t>
+          </p>
+          <p t-if="event.address_inline" class="small mb-1">
+            <i class="fa fa-fw fa-map-marker me-1" aria-hidden="true" />
+            <span t-out="event.address_inline" />
+          </p>
+          <dl
+            class="o_my_events_details small text-body-secondary d-flex flex-wrap column-gap-3 row-gap-1 mb-0"
+          >
+            <div t-if="registration.event_ticket_id">
+              <dt class="d-inline fw-normal">Ticket:</dt>
+              <dd class="d-inline mb-0" t-out="registration.event_ticket_id.name" />
             </div>
-            <div
-                class="o_my_events_actions d-flex flex-md-column align-items-center align-items-md-end justify-content-between gap-2 flex-shrink-0"
-            >
-                <span
-                    t-attf-class="badge #{state_badge_classes.get(registration.state, 'text-bg-secondary')}"
-                    t-out="state_labels.get(registration.state)"
-                />
+            <div>
+              <dt class="d-inline fw-normal">Registration time:</dt>
+              <dd
+                class="d-inline mb-0"
+                t-out="registration.create_date"
+                t-options="datetime_options"
+              />
             </div>
-        </li>
-    </template>
+            <div t-if="booker">
+              <dt class="d-inline fw-normal">Booker:</dt>
+              <dd class="d-inline mb-0" t-out="booker.name" />
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div
+        class="o_my_events_actions d-flex flex-md-column align-items-center align-items-md-end justify-content-between gap-2 flex-shrink-0"
+      >
+        <span
+          t-attf-class="badge #{state_badge_classes.get(registration.state, 'text-bg-secondary')}"
+          t-out="state_labels.get(registration.state)"
+        />
+      </div>
+    </li>
+  </template>
 </odoo>

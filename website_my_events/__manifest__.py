@@ -21,7 +21,7 @@
 {
     "name": "Website My Events",
     "summary": "My events in website portal",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",

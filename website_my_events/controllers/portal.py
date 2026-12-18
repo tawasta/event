@@ -1,6 +1,6 @@
 import pytz
 
-from odoo import _, fields, http
+from odoo import fields, http
 from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import groupby as groupbyelem
@@ -47,45 +47,45 @@ class PortalMyEvents(CustomerPortal):
     def _get_event_searchbar_sortings(self):
         return {
             # Latest event first
-            "date": {"label": _("Event date")},
-            "event": {"label": _("Event")},
-            "ticket": {"label": _("Ticket")},
-            "state": {"label": _("Status")},
-            "event_status": {"label": _("Event Status")},
+            "date": {"label": request.env._("Event date")},
+            "event": {"label": request.env._("Event")},
+            "ticket": {"label": request.env._("Ticket")},
+            "state": {"label": request.env._("Status")},
+            "event_status": {"label": request.env._("Event Status")},
         }
 
     def _get_event_searchbar_filters(self):
         now = fields.Datetime.now()
         return {
-            "all": {"label": _("All"), "domain": Domain.TRUE},
+            "all": {"label": request.env._("All"), "domain": Domain.TRUE},
             "current": {
-                "label": _("Upcoming and ongoing"),
+                "label": request.env._("Upcoming and ongoing"),
                 "domain": Domain("event_end_date", ">=", now),
             },
             "past": {
-                "label": _("Past"),
+                "label": request.env._("Past"),
                 "domain": Domain("event_end_date", "<", now),
             },
         }
 
     def _get_event_searchbar_groupby(self):
         return {
-            "none": {"label": _("None")},
-            "event": {"label": _("Event")},
-            "ticket": {"label": _("Ticket")},
-            "state": {"label": _("Status")},
-            "event_status": {"label": _("Event Status")},
+            "none": {"label": request.env._("None")},
+            "event": {"label": request.env._("Event")},
+            "ticket": {"label": request.env._("Ticket")},
+            "state": {"label": request.env._("Status")},
+            "event_status": {"label": request.env._("Event Status")},
         }
 
     def _get_event_searchbar_inputs(self):
         return {
-            "all": {"input": "all", "label": _("Search in All")},
-            "event": {"input": "event", "label": _("Search in Event")},
-            "ticket": {"input": "ticket", "label": _("Search in Ticket")},
-            "status": {"input": "status", "label": _("Search in Status")},
+            "all": {"input": "all", "label": request.env._("Search in All")},
+            "event": {"input": "event", "label": request.env._("Search in Event")},
+            "ticket": {"input": "ticket", "label": request.env._("Search in Ticket")},
+            "status": {"input": "status", "label": request.env._("Search in Status")},
             "event_status": {
                 "input": "event_status",
-                "label": _("Search in Event Status"),
+                "label": request.env._("Search in Event Status"),
             },
         }
 
@@ -101,9 +101,9 @@ class PortalMyEvents(CustomerPortal):
         labels = dict(state_field._description_selection(request.env))
         labels.update(
             {
-                "open": _("Confirmed"),
-                "done": _("Attended"),
-                "cancel": _("Cancelled"),
+                "open": request.env._("Confirmed"),
+                "done": request.env._("Attended"),
+                "cancel": request.env._("Cancelled"),
             }
         )
         return labels
@@ -114,9 +114,9 @@ class PortalMyEvents(CustomerPortal):
 
     def _get_event_status_labels(self):
         return {
-            "upcoming": _("Upcoming"),
-            "ongoing": _("Ongoing"),
-            "ended": _("Ended"),
+            "upcoming": request.env._("Upcoming"),
+            "ongoing": request.env._("Ongoing"),
+            "ended": request.env._("Ended"),
         }
 
     def _get_event_status(self, registration):
@@ -185,7 +185,7 @@ class PortalMyEvents(CustomerPortal):
             ),
             "ticket": lambda reg: (
                 (reg.event_ticket_id.name or "").lower(),
-                reg.event_ticket_id.name or _("No Ticket"),
+                reg.event_ticket_id.name or request.env._("No Ticket"),
             ),
             "state": lambda reg: (states.index(reg.state), state_labels[reg.state]),
             "event_status": lambda reg: (
