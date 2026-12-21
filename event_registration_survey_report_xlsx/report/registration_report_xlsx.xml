@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="registration_survey_xlsx" model="ir.actions.report">
+    <field name="name">Registrations with Survey Answers (Excel)</field>
+    <field name="model">event.registration</field>
+    <field name="report_type">xlsx</field>
+    <field
+      name="report_name"
+    >event_registration_survey_report_xlsx.registration_xlsx</field>
+    <field
+      name="report_file"
+    >event_registration_survey_report_xlsx.registration_xlsx</field>
+    <field name="binding_model_id" ref="event.model_event_registration" />
+    <field name="binding_type">report</field>
+    <!-- The report holds survey answers: only survey users may read them -->
+    <field name="group_ids" eval="[(4, ref('survey.group_survey_user'))]" />
+  </record>
+</odoo>

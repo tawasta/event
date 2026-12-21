@@ -21,7 +21,7 @@
 {
     "name": "Event Registration Survey",
     "summary": "Use a Survey as the Event registration form",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",
@@ -31,6 +31,7 @@
     "depends": [
         "web",
         "survey",
+        "survey_string_answer",
         "website_event_sale",
         "website_event_questions_view",
         "partner_firstname",

@@ -1,2 +1,4 @@
 https://github.com/tawasta/social/archive/refs/heads/19.0.zip#subdirectory=mail_template_name_translatable
 https://github.com/tawasta/oca-backports/archive/refs/heads/19.0.zip#subdirectory=email_template_qweb
+https://github.com/tawasta/survey/archive/refs/heads/19.0.zip#subdirectory=survey_user_input_report_xlsx
+https://github.com/tawasta/survey/archive/refs/heads/19.0.zip#subdirectory=survey_string_answer

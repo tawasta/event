@@ -56,6 +56,9 @@ Usage
 11. An Event or Event Template without a survey uses the registration
     questions of core. The survey answers of a registration are shown to
     survey users only.
+12. The answer text of the answer lines is computed by the dependency that
+    stores survey answers as text, not by this module, so a scale answer and
+    the number 0 have their text too.
 
 Known issues / Roadmap
 ======================
