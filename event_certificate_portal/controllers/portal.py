@@ -1,6 +1,6 @@
 from odoo import http
 from odoo.exceptions import AccessError, MissingError
-from odoo.http import request
+from odoo.http import content_disposition, request
 
 
 class EventCertificatePortalController(http.Controller):
@@ -22,16 +22,11 @@ class EventCertificatePortalController(http.Controller):
         except (AccessError, MissingError):
             return request.not_found()
 
-        report_action = request.env.ref(
-            "event_certificate_portal.action_report_event_certificate",
-            raise_if_not_found=False,
-        )
-        if not report_action:
-            return request.not_found()
-
+        # Portal users have no read access to ir.actions.report: pass the
+        # xmlid so that core resolves the report with sudo, as portal does.
         report_service = request.env["ir.actions.report"].sudo()
         pdf_content, _content_type = report_service._render_qweb_pdf(
-            report_action.report_name,
+            "event_certificate_portal.action_report_event_certificate",
             [registration.id],
         )
 
@@ -40,8 +35,9 @@ class EventCertificatePortalController(http.Controller):
             ("Content-Length", str(len(pdf_content))),
             (
                 "Content-Disposition",
-                'inline; filename="%s"'
-                % registration._get_certificate_report_filename(),
+                content_disposition(
+                    registration._get_certificate_report_filename(), "inline"
+                ),
             ),
         ]
         return request.make_response(pdf_content, headers=headers)
