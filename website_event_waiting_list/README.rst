@@ -58,6 +58,10 @@ or leave the waiting list. The registrations of the waiting list can also be
 mailed again from the list of attendees with the action
 *Send event confirmation mail*, and confirmed or cancelled by hand.
 
+When the attendee confirms on the page, the registration mails are started
+only after the confirmation has succeeded. A confirmation that is rejected
+because the seat was taken sends no mails.
+
 The page title is *Manage your waiting list registration*. When a confirmation
 dialog opens, the keyboard focus moves to the button that closes it without
 changes. The note that someone else took the seat is shown only while the

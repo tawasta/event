@@ -21,7 +21,7 @@
 {
     "name": "Website Event Waiting List",
     "summary": "Adds a waiting list functionality to Events.",
-    "version": "19.0.1.3.1",
+    "version": "19.0.1.3.2",
     "category": "Events",
     "website": "https://github.com/tawasta/event",
     "author": "Futural",

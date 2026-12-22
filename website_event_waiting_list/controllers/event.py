@@ -165,7 +165,9 @@ class WebsiteEventControllerWaiting(WebsiteEventController):
         """Confirm the registration. Returns whether it succeeded."""
         try:
             with request.env.cr.savepoint():
-                registration.action_waiting_confirm()
+                registration.with_context(
+                    waiting_list_defer_mail=True
+                ).action_waiting_confirm()
         except ValidationError as exc:
             # Someone else took the seat between the email being sent and this
             # click. The page shows it is no longer confirmable.
@@ -175,4 +177,6 @@ class WebsiteEventControllerWaiting(WebsiteEventController):
                 exc,
             )
             return False
+        # Outside the savepoint: core commits while sending the mails
+        registration._update_mail_schedulers()
         return True
