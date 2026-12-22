@@ -245,10 +245,14 @@ class EventRegistration(models.Model):
         """Start the "after subscription" mails of the ones leaving the waiting list.
 
         Core does it only for registrations coming from draft or cancelled.
+        With ``waiting_list_defer_mail`` in the context the caller starts them
+        itself: core commits while running the schedulers, which would break a
+        savepoint around this call.
         """
         waiting = self.filtered(lambda r: r.state == "wait")
         res = super().action_confirm()
-        waiting._update_mail_schedulers()
+        if not self.env.context.get("waiting_list_defer_mail"):
+            waiting._update_mail_schedulers()
         return res
 
     def _trigger_after_wait_mail(self):
