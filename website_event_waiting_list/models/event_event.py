@@ -76,19 +76,20 @@ class EventEvent(models.Model):
             # Skip unsaved events (onchange): their schedulers cannot get
             # registration lines written to the database.
             if event.id and event.waiting_list and event.seats_available > 0:
-                onsubscribe_schedulers = event.event_mail_ids.filtered(
+                # Seats are also computed for portal and public users, who have no
+                # access to the mail schedulers
+                onsubscribe_schedulers = event.sudo().event_mail_ids.filtered(
                     lambda s: s.interval_type == "after_seats_available"
                 )
-                onsubscribe_schedulers.sudo().execute()
+                onsubscribe_schedulers.execute()
                 # Mark mails as not sent if seats become unavailable again
-                registrations_to_not_sent = event.event_mail_ids.mapped(
-                    "mail_registration_ids"
-                ).filtered(
-                    lambda reg_mail: reg_mail.mail_sent
-                    and reg_mail.registration_id.state == "wait"
-                    and reg_mail.scheduler_id.notification_type == "mail"
-                    and reg_mail.scheduler_id.interval_type == "after_seats_available"
-                    and not reg_mail.registration_id.waiting_list_to_confirm
+                registrations_to_not_sent = (
+                    onsubscribe_schedulers.mail_registration_ids.filtered(
+                        lambda reg_mail: reg_mail.mail_sent
+                        and reg_mail.registration_id.state == "wait"
+                        and reg_mail.scheduler_id.notification_type == "mail"
+                        and not reg_mail.registration_id.waiting_list_to_confirm
+                    )
                 )
                 registrations_to_not_sent.write({"mail_sent": False})
 
